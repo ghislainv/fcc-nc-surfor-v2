@@ -1,13 +1,19 @@
-# Effect of interpreter variability on the user's accuracy (UA) and, as an
-# indication only (upper bound), on the producer's accuracy (PA) of forest
+# Effect of interpreter variability on the user's accuracy (UA) of forest
 # cover change maps (loss, gain).
 #
+# Principle: the consensus reference is (for most pixels) the classification
+# of a single interpreter. We compute the UA that would be expected if the
+# reference had been produced by another interpreter chosen at random.
+#
 # Outputs (outputs/9_alt_ref/):
-# - alt_ref_p_single.csv: P(other interpreter says forest | label of one interpreter)
-# - alt_ref_ceiling.csv: expected UA and PA of loss/gain for a map identical to
-#   the consensus, evaluated against simulated reference data (ceiling)
-# - alt_ref_loss_gain.csv: UA, PA and composition of pixels mapped as loss/gain
-#   (reference classes from the consensus)
+# - alt_ref_p_single.csv: P(another interpreter says forest | label of
+#   one interpreter), per date, with the number of replicated pixels and
+#   pairs of labels used for the estimation
+# - alt_ref_ceiling.csv: expected UA of loss/gain for a map identical to
+#   the consensus, evaluated against another interpreter (ceiling)
+# - alt_ref_loss_gain.csv: UA against the consensus, expected UA against a
+#   another interpreter, PA (indicative only, upper bound) and composition of
+#   pixels mapped as loss/gain (reference classes from the consensus)
 
 # Libraries
 library(readr)
@@ -52,55 +58,45 @@ ann <- bind_rows(
   read_ann("38356-samples_2010.csv", "for2008"),
   read_ann("38355-samples_2021.csv", "for2021", shift=TRUE))
 
-# ==========================================
-# 2. Probability of forest for each pixel
-# ==========================================
-# P(F | label of one interpreter), per date, from pairs of interpreters
-# (NI excluded). It reflects the variability between interpreters.
-p_single <- ann |>
-  inner_join(ann, by=c("date", "plotid", "sampleid"),
+# ======================================================
+# 2. Probability that another interpreter says "forest"
+# ======================================================
+# P(F | label of one interpreter), per date, estimated from all pairs
+# of different interpreters on the replicated pixels ("not interpretable"
+# labels excluded). Each unordered pair of labels {a, b} contributes twice
+# (a given b, and b given a), so the estimate is symmetric.
+pairs <- ann |>
+  filter(cls != "NI") |>
+  inner_join(ann |> filter(cls != "NI"), by=c("date", "plotid", "sampleid"),
              relationship="many-to-many") |>
-  filter(email.x != email.y, cls.x != "NI", cls.y != "NI") |>
-  summarise(pF_single=mean(cls.y == "F"), .by=c(date, cls.x)) |>
+  filter(email.x != email.y)
+
+p_single <- pairs |>
+  summarise(n_ordered_pairs=n(), pF_single=mean(cls.y == "F"),
+            .by=c(date, cls.x)) |>
   rename(cls1=cls.x) |>
+  # Number of replicated pixels and of (unordered) pairs of labels per date
+  left_join(pairs |>
+              summarise(n_pix=n_distinct(plotid, sampleid), n_pairs=n() / 2,
+                        .by=date),
+            by="date") |>
+  relocate(n_pix, n_pairs, .after=date) |>
   arrange(date, cls1)
-write_csv(p_single, here(out_dir, subdir, "alt_ref_p_single.csv"))
+write_csv(p_single |> mutate(pF_single=round(pF_single, 3)),
+          here(out_dir, subdir, "alt_ref_p_single.csv"))
 
-# Pixels kept in the consensus are selected below (consensus not NA).
-# - one F/NF label (single interpreter): pF = P(F | label) from p_single
-# - several labels: pF = proportion of F among the F/NF labels
-pix <- ann |>
-  summarise(nF=sum(cls == "F"), nNF=sum(cls == "NF"),
-            .by=c(date, plotid, sampleid)) |>
-  mutate(cls1=ifelse(nF == 1, "F", "NF")) |>
-  left_join(p_single, by=c("date", "cls1")) |>
-  mutate(pF=ifelse(nF + nNF == 1, pF_single, nF / (nF + nNF)))
-# write_csv(pix, here(out_dir, subdir, "alt_ref_pF_by_pix.csv"))
-
-#' @brief Get the probability of forest for a set of pixels at a given date.
+#' @brief Probability that another interpreter says "forest", given the
+#' consensus label.
 #'
-#' @details
-#' Looks up, in the global table `pix`, the probability of forest (`pF`)
-#' of each pixel of `d` for the date `dt`. Pixels are matched on the
-#' (`plotid`, `sampleid`) pair. `pF` is either P(F | label) derived from
-#' `p_single` (one F/NF label) or the proportion of F among the F/NF labels
-#' (several labels).
+#' @param lab character vector of consensus labels ("F" or "NF").
+#' @param dt  character. Date identifier ("for2004", "for2008", "for2021").
 #'
-#' @param d  data.frame (or tibble) with columns `plotid` and `sampleid`
-#'           identifying the pixels.
-#' @param dt character. Date/dataset identifier (e.g. "for2004", "for2008",
-#'           "for2021"), matched against `pix$date`.
+#' @return numeric vector of the same length as `lab`.
 #'
-#' @return numeric vector of length `nrow(d)`, in the same order as the rows
-#'         of `d`: probability of forest for each pixel. `NA` if a pixel is
-#'         not found in `pix` for this date.
-#'
-#' @note Depends on the global object `pix`.
-get_p <- function(d, dt) {
-  # Keep annotations for the requested date only
-  pt <- filter(pix, date == dt)
-  # Match pixels of d to pt on the plotid/sampleid key and return pF
-  pt$pF[match(paste(d$plotid, d$sampleid), paste(pt$plotid, pt$sampleid))]
+#' @note Depends on the global object `p_single`.
+get_p <- function(lab, dt) {
+  pt <- filter(p_single, date == dt)
+  pt$pF_single[match(lab, pt$cls1)]
 }
 
 # ===========================
@@ -126,86 +122,68 @@ forest <- function(d, map, year, use_gain=FALSE) {
 # ===========================
 # 4. Loss and gain per period
 # ===========================
-# Simulated reference: forest at each date ~ Bernoulli(pF), independently.
+# Second interpreter: forest at each date ~ Bernoulli(p), independently
+# between dates, with p = P(F | consensus label at this date).
 # P(loss) = p1 * (1 - p2), P(gain) = (1 - p1) * p2.
-# The expected UA of a set of pixels is the mean of this probability
-# (no random draw needed).
+# The expected UA of a set of mapped pixels is the mean of this probability
+# over these pixels (no random draw needed, as the number of mapped pixels is
+# fixed).
 
 #' @brief Compute the user's accuracy (UA) of the loss/gain classes for one
-#' period, for the GFC and TMF maps and for a "ceiling" map.
+#' period, for the GFC and TMF maps and for a map identical to the consensus
+#' (ceiling).
 #'
 #' @details
 #' Selects from `df` the pixels of dataset `ds` having a consensus class
-#' (`fcc_col` not NA), then retrieves the probability of forest at the start
-#' (`y1`) and the end (`y2`) of the period with `get_p()`.
-#'
-#' The reference is simulated: forest at each date ~ Bernoulli(pF),
-#' independently between dates, so that
-#' - P(loss) = p1 * (1 - p2)
-#' - P(gain) = (1 - p1) * p2
-#'
-#' The expected UA is the mean of these probabilities over the pixels
-#' predicted in a class (no random draw). The expected PA is the sum of these
-#' probabilities over the pixels predicted in the class, divided by their sum
-#' over all pixels (ratio of expectations, approximating the expectation of
-#' the ratio). The PA is indicative only (upper bound), as pixels stable in
-#' both products are not representatively sampled.
+#' (`fcc_col` not NA). The consensus labels at the two dates are derived from
+#' the consensus change class (loss = F/NF, gain = NF/F, stableF = F/F,
+#' stableNF = NF/NF), and converted into probabilities that a second
+#' interpreter says "forest" with `get_p()`.
 #'
 #' Two kinds of results are computed:
-#' 1. **Ceiling**: UA of a map identical to the consensus (pixels with
-#'    consensus = loss or gain), evaluated against the simulated reference.
+#' 1. **Ceiling**: expected UA of a map identical to the consensus (pixels
+#'    with consensus = loss or gain), evaluated against another interpreter.
 #' 2. **GFC and TMF maps**: loss = forest at y1 and non-forest at y2;
 #'    gain = non-forest at y1 and forest at y2 (via `forest()`). For each
 #'    predicted class, computes
 #'    - the UA against the consensus (`ua_cons`),
-#'    - the PA against the consensus (`pa_cons`),
+#'    - the expected UA against another interpreter (`ua_alt`), to be
+#'      compared with the ceiling,
+#'    - the PA against the consensus (`pa_cons`; indicative only, an upper
+#'      bound, as pixels stable in both products are not representatively
+#'      sampled),
 #'    - the consensus composition of the predicted pixels (`prop_*`).
 #'
 #' @param ds        character. Change dataset to analyse (value of
 #'                  `df$dataset`).
-#' @param y1        numeric. Start year of the period (e.g. 2004, 2008);
-#'                  the annotation date used is `paste0("for", y1)`.
-#' @param y2        numeric. End year of the period (e.g. 2008, 2021);
-#'                  the annotation date used is `paste0("for", y2)`.
+#' @param y1,y2     numeric. Start and end years of the period.
 #' @param fcc_col   character. Name of the column of `df` holding the
 #'                  consensus class ("loss", "gain", "stableF", "stableNF").
-#'                  Pixels with NA in this column are excluded.
-#' @param period    character. Period label copied into the output tables
-#'                  (e.g. "2004--2008").
+#' @param period    character. Period label copied into the output tables.
 #' @param gfc_gain  logical. If TRUE, GFC gain (2000-2012) is counted as
 #'                  forest at `y2` (see `forest()`). Default FALSE.
 #'
-#' @return A list of two tibbles:
-#' \itemize{
-#'   \item `ceiling`: columns `period`, `class` (loss/gain), `n` (number of
-#'         consensus pixels in the class), `ua_ceiling` (expected UA),
-#'         `pa_ceiling` (expected PA).
-#'   \item `maps`: one row per map (`map` = "gfc"/"tmf") and predicted class
-#'         (`pred_class`), with `period`, `n_pred`, `ua_cons`,
-#'         `pa_cons`, `prop_loss`, `prop_gain`, `prop_stableF`, `prop_stableNF`.
-#'         Combinations with no predicted pixel (e.g. no GFC gain in
-#'         2008--2021) are omitted.
-#' }
-#'
-#' @note Depends on the global objects `df`, `pix` (via `get_p()`) and
-#'       `gfc_perc` (via `forest()`). Stops if a pixel has no pF (NA) at
-#'       either date.
+#' @return A list of two tibbles: `ceiling` (`period`, `class`, `n`,
+#'   `ua_ceiling`) and `maps` (`period`, `map`, `pred_class`, `n_pred`,
+#'   `ua_cons`, `ua_alt`, `pa_cons`, `prop_*`). Combinations with no
+#'   predicted pixel (e.g. no GFC gain in 2008--2021) are omitted.
 #'
 #' @seealso get_p, forest
 run_period <- function(ds, y1, y2, fcc_col, period, gfc_gain=FALSE) {
   d <- df |> filter(dataset == ds, !is.na(.data[[fcc_col]]))
-  p1 <- get_p(d, paste0("for", y1))
-  p2 <- get_p(d, paste0("for", y2))
-  stopifnot(!anyNA(p1), !anyNA(p2))
   cons <- d[[fcc_col]]
+  stopifnot(all(cons %in% c("loss", "gain", "stableF", "stableNF")))
+  lab1 <- ifelse(cons %in% c("loss", "stableF"), "F", "NF")
+  lab2 <- ifelse(cons %in% c("gain", "stableF"), "F", "NF")
+  p1 <- get_p(lab1, paste0("for", y1))
+  p2 <- get_p(lab2, paste0("for", y2))
+  stopifnot(!anyNA(p1), !anyNA(p2))
   p_ref <- list(loss=p1 * (1 - p2), gain=(1 - p1) * p2)
 
   # Ceiling: map identical to the consensus
   ceiling <- bind_rows(lapply(c("loss", "gain"), function(cl) {
     tibble(period, class=cl, n=sum(cons == cl),
-           ua_ceiling=mean(p_ref[[cl]][cons == cl]),
-           # PA: ratio of expectations (indicative, upper bound)
-           pa_ceiling=sum(p_ref[[cl]][cons == cl]) / sum(p_ref[[cl]]))
+           ua_ceiling=mean(p_ref[[cl]][cons == cl]))
   }))
 
   # GFC and TMF maps
@@ -218,6 +196,7 @@ run_period <- function(ds, y1, y2, fcc_col, period, gfc_gain=FALSE) {
       ref <- cons[pred[[cl]]]
       tibble(period, map=m, pred_class=cl, n_pred=sum(pred[[cl]]),
              ua_cons=mean(ref == cl),
+             ua_alt=mean(p_ref[[cl]][pred[[cl]]]),
              pa_cons=sum(pred[[cl]] & cons == cl) / sum(cons == cl),
              prop_loss=mean(ref == "loss"), prop_gain=mean(ref == "gain"),
              prop_stableF=mean(ref == "stableF"),
@@ -233,7 +212,7 @@ res <- list(
   run_period("change_0821", 2008, 2021, "fcc_p2", "2008--2021", gfc_gain=FALSE))
 
 bind_rows(lapply(res, `[[`, "ceiling")) |>
-  mutate(across(c(ua_ceiling, pa_ceiling), ~ round(.x, 3))) |>
+  mutate(ua_ceiling=round(ua_ceiling, 3)) |>
   write_csv(here(out_dir, subdir, "alt_ref_ceiling.csv"))
 
 bind_rows(lapply(res, `[[`, "maps")) |>

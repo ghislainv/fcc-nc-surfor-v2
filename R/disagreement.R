@@ -33,6 +33,9 @@ df_2008 <- read_csv(here("data_raw", file_2008), show_col_types=FALSE) |>
   select(keep_var)
 df_2021 <- read_csv(here("data_raw", file_2021), show_col_types=FALSE) |>
   mutate(dataset="for2021") |>
+  # Corrections necessary for plotid and sampleid for 2021
+  mutate(plotid=plotid + 1000) |>
+  mutate(sampleid=sampleid + 16000) |>
   select(keep_var)
 
 # Load dataset for forest cover 2021
@@ -113,7 +116,8 @@ valid_obs <- by_dataset |>
   group_by(dataset) |>
   summarise(n_ok = sum(ok), n_init = sum(n_total)) |>
   ungroup() |>
-  mutate(perc_valid = round(100 * n_ok / n_init, 1))
+  mutate(perc_removed = round(100 * (1 - n_ok / n_init), 1)) |>
+  select(dataset, n_init, n_ok, perc_removed)
 write_csv(valid_obs, here(out_dir, subdir, "out_disag_valid_obs_dataset.csv"))
 
 # Numbers for the text (e.g., NI with a single interpreter: n out of y)
@@ -123,7 +127,7 @@ out_single_int <- ref |>
 write_csv(out_single_int, here(out_dir, subdir, "out_disag_out_single_int.csv"))
 
 # Exclusions for changes
-# The same pixel has the same (plotid, sampleid) across dates.
+# The same pixel has the same (plotid, sampleid) across dates (after corrections for 2021).
 count_change <- function(d1, d2) {
   a <- ref |> filter(dataset == d1) |> select(plotid, sampleid, st1 = status)
   b <- ref |> filter(dataset == d2) |> select(plotid, sampleid, st2 = status)
@@ -203,7 +207,7 @@ K_alpha <- get_alpha(data_wide, datasets)
 df_alpha[n_datasets + 1, 2:4] <- K_alpha
 
 # Combine raw disagreement and alpha
-df_disag_interpreters <- raw_disag |>
+df_disag_dataset <- raw_disag |>
   left_join(df_alpha, by="dataset") |>
   write_csv(here(out_dir, subdir, "out_disag_by_dataset.csv"))
 
@@ -232,10 +236,10 @@ bt <- replicate(1000, {
   sapply(ints, function(i) get_alpha(b, d3, setdiff(ints, i))$alpha - ref)
 })
 loo_bt <- apply(bt, 1, quantile, c(.025, .5, .975))     # 95% CI of gain per interpreter
-##              S        A     O
-## 2.5%  -0.03000 -0.07000 -0.03
-## 50%    0.01000 -0.03000  0.01
-## 97.5%  0.06025  0.02025  0.06
+##              S        A       O
+## 2.5%  -3.01375 -7.49025 -3.5005
+## 50%    1.29000 -2.70500  0.9000
+## 97.5%  6.31075  2.31075  5.5210
 
 # Combining leave one out results
 loo_tbl <- tibble(
