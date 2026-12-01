@@ -350,12 +350,12 @@ df = df.rename(columns={0: "f_ref", 1: "n_ref"},
 total_pixels = arr.sum()
 diagonal_sum = np.diag(arr).sum()
 overall_accuracy = diagonal_sum / total_pixels
-# Kappa
-row_totals = arr.sum(axis=1)
-col_totals = arr.sum(axis=0)
-pe = np.sum(row_totals * col_totals) / (total_pixels ** 2)
-kappa = (overall_accuracy - pe) / (1 - pe)
-(OA_gfc, K_gfc) = np.round((overall_accuracy, kappa), 3)
+OA_gfc = np.round(overall_accuracy, 3)
+# User's (UA) and producer's (PA) accuracies, AMAP as reference
+# (rows of arr: map forest / non-forest, columns: AMAP forest / non-forest)
+(gfc_ua_f, gfc_pa_f, gfc_ua_nf, gfc_pa_nf) = np.round((
+    arr[0, 0] / arr[0, :].sum(), arr[0, 0] / arr[:, 0].sum(),
+    arr[1, 1] / arr[1, :].sum(), arr[1, 1] / arr[:, 1].sum()), 3)
 
 # Confusion matrix Amap / TMF
 rasterA = amap_dir / "land_forest_amap.tif"
@@ -393,12 +393,12 @@ df = df.rename(columns={0: "f_ref", 1: "n_ref"},
 total_pixels = arr.sum()
 diagonal_sum = np.diag(arr).sum()
 overall_accuracy = diagonal_sum / total_pixels
-# Kappa
-row_totals = arr.sum(axis=1)
-col_totals = arr.sum(axis=0)
-pe = np.sum(row_totals * col_totals) / (total_pixels ** 2)
-kappa = (overall_accuracy - pe) / (1 - pe)
-(OA_tmf, K_tmf) = np.round((overall_accuracy, kappa), 3)
+OA_tmf = np.round(overall_accuracy, 3)
+# User's (UA) and producer's (PA) accuracies, AMAP as reference
+# (rows of arr: map forest / non-forest, columns: AMAP forest / non-forest)
+(tmf_ua_f, tmf_pa_f, tmf_ua_nf, tmf_pa_nf) = np.round((
+    arr[0, 0] / arr[0, :].sum(), arr[0, 0] / arr[:, 0].sum(),
+    arr[1, 1] / arr[1, :].sum(), arr[1, 1] / arr[:, 1].sum()), 3)
 
 # Confusion matrix GFC / TMF
 rasterA = gfc_dir / "land_forest_gfc.tif"
@@ -436,12 +436,7 @@ df = df.rename(columns={0: "f_ref", 1: "n_ref"},
 total_pixels = arr.sum()
 diagonal_sum = np.diag(arr).sum()
 overall_accuracy = diagonal_sum / total_pixels
-# Kappa
-row_totals = arr.sum(axis=1)
-col_totals = arr.sum(axis=0)
-pe = np.sum(row_totals * col_totals) / (total_pixels ** 2)
-kappa = (overall_accuracy - pe) / (1 - pe)
-(OA_tmf_gfc, K_tmf_gfc) = np.round((overall_accuracy, kappa), 3)
+OA_tmf_gfc = np.round(overall_accuracy, 3)
 
 # Table synthesizing the results
 data = {
@@ -451,9 +446,11 @@ data = {
     "forest_area": [forest_area_amap, forest_area_gfc, forest_area_tmf],
     "perc": [forest_perc_amap, forest_perc_gfc, forest_perc_tmf],
     "OA (/amap)": ["", OA_gfc, OA_tmf],
-    "Kappa (/amap)": ["", K_gfc, K_tmf],
+    "UA_f (/amap)": ["", gfc_ua_f, tmf_ua_f],
+    "PA_f (/amap)": ["", gfc_pa_f, tmf_pa_f],
+    "UA_nf (/amap)": ["", gfc_ua_nf, tmf_ua_nf],
+    "PA_nf (/amap)": ["", gfc_pa_nf, tmf_pa_nf],
     "OA (/gfc)": ["", "", OA_tmf_gfc],
-    "Kappa (/gfc)": ["", "", K_tmf_gfc],
 }
 ofile = out_dir / "val_for2015.csv"
 df = pd.DataFrame(data).to_csv(ofile, index=False)

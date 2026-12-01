@@ -14,6 +14,10 @@
 # - alt_ref_loss_gain.csv: UA against the consensus, expected UA against a
 #   another interpreter, PA (indicative only, upper bound) and composition of
 #   pixels mapped as loss/gain (reference classes from the consensus)
+# - alt_ref_lc_params.csv: parameters of the latent class model of
+#   interpreter errors, per date (prevalence, sensitivity, specificity)
+# - alt_ref_ceiling_k.csv: ceiling of the UA (loss/gain) when the reference is
+#   the majority of k interpreters (latent class model)
 
 # Libraries
 library(readr)
@@ -218,5 +222,118 @@ bind_rows(lapply(res, `[[`, "ceiling")) |>
 bind_rows(lapply(res, `[[`, "maps")) |>
   mutate(across(starts_with(c("ua_", "pa_", "prop_")), ~ round(.x, 3))) |>
   write_csv(here(out_dir, subdir, "alt_ref_loss_gain.csv"))
+
+# ==============================================================
+# 5. Ceiling as a function of the number of interpreters (k)
+# ==============================================================
+# Latent class model of interpreter errors, per date: each pixel has a true
+# (unobserved) class, forest with probability pi. Interpreters are
+# exchangeable and, given the true class, independent: they say "forest" with
+# probability a (sensitivity) if the pixel is forest, and with probability
+# 1 - b (1 - specificity) if it is non-forest. For a pixel with n F/NF labels,
+# the number j of "forest" labels follows the mixture
+#   P(j) = pi * dbinom(j, n, a) + (1 - pi) * dbinom(j, n, 1 - b).
+# Parameters are estimated by maximum likelihood on the replicated pixels.
+# With three interpreters (2008, 2021 F/NF), the model is just identified.
+# With two interpreters (2004, 2021), it is not: the ratio (1 - a) / (1 - b)
+# is fixed to the value of the date with the same imagery (2008 for the 2004
+# aerial photographs, 2021 F/NF for the 2021 Pleiades images).
+
+# Counts of "forest" labels on replicated pixels (NI labels excluded)
+ann_fnf <- read_ann("raster-intersect_ceo-38675-samples_F-NF-2021.csv", "for2021_fnf")
+rep_counts <- bind_rows(ann, ann_fnf) |>
+  filter(cls != "NI") |>
+  summarise(n=n(), j=sum(cls == "F"), .by=c(date, plotid, sampleid)) |>
+  filter(n >= 2) |>
+  count(date, n, j, name="n_pix")
+
+#' @brief Fit the latent class model on the counts of one date.
+#'
+#' @param cnt   tibble with columns `n` (number of labels), `j` (number of
+#'              "forest" labels) and `n_pix` (number of pixels).
+#' @param ratio numeric or NULL. If not NULL, (1 - a) / (1 - b) is fixed to
+#'              this value (b is derived from a).
+#'
+#' @return named numeric vector (pi, a, b).
+fit_lc <- function(cnt, ratio=NULL) {
+  par_fun <- function(th) {
+    a <- plogis(th[2])
+    b <- if (is.null(ratio)) plogis(th[3]) else 1 - (1 - a) / ratio
+    c(pi=plogis(th[1]), a=a, b=b)
+  }
+  nll <- function(th) {
+    p <- par_fun(th)
+    if (p[["b"]] <= 0 || p[["b"]] >= 1) return(1e10)
+    pj <- p[["pi"]] * dbinom(cnt$j, cnt$n, p[["a"]]) +
+      (1 - p[["pi"]]) * dbinom(cnt$j, cnt$n, 1 - p[["b"]])
+    -sum(cnt$n_pix * log(pj))
+  }
+  th0 <- if (is.null(ratio)) c(0, 2, 2) else c(0, 2)
+  o <- optim(th0, nll, control=list(reltol=1e-14, maxit=10000))
+  stopifnot(o$convergence == 0)
+  par_fun(o$par)
+}
+
+#' @brief Agreement between two independent panels of k interpreters
+#' (majority vote, k odd).
+#'
+#' @return named numeric vector: FF = P(panel 2 says F | panel 1 says F),
+#'   NN = P(panel 2 says NF | panel 1 says NF).
+agree_k <- function(par, k) {
+  A <- pbinom(floor(k / 2), k, par[["a"]], lower.tail=FALSE)  # P(panel says F | F)
+  B <- pbinom(floor(k / 2), k, par[["b"]], lower.tail=FALSE)  # P(panel says NF | NF)
+  pi <- par[["pi"]]
+  c(FF=(pi * A^2 + (1 - pi) * (1 - B)^2) / (pi * A + (1 - pi) * (1 - B)),
+    NN=(pi * (1 - A)^2 + (1 - pi) * B^2) / (pi * (1 - A) + (1 - pi) * B))
+}
+
+# Fit: three-interpreter dates first, then two-interpreter dates
+err_ratio <- function(par) (1 - par[["a"]]) / (1 - par[["b"]])
+lc <- list()
+lc$for2008 <- fit_lc(filter(rep_counts, date == "for2008"))
+lc$for2021_fnf <- fit_lc(filter(rep_counts, date == "for2021_fnf"))
+lc$for2004 <- fit_lc(filter(rep_counts, date == "for2004"), ratio=err_ratio(lc$for2008))
+lc$for2021 <- fit_lc(filter(rep_counts, date == "for2021"), ratio=err_ratio(lc$for2021_fnf))
+
+# Check: for k = 1, the model reproduces the empirical probabilities p_single
+for (dt in c("for2004", "for2008", "for2021")) {
+  ag <- agree_k(lc[[dt]], 1)
+  ps <- filter(p_single, date == dt)
+  stopifnot(abs(ag[["FF"]] - ps$pF_single[ps$cls1 == "F"]) < 1e-3,
+            abs((1 - ag[["NN"]]) - ps$pF_single[ps$cls1 == "NF"]) < 1e-3)
+}
+
+lc_params <- tibble(
+  date=names(lc),
+  n_pix=sapply(names(lc), function(dt) sum(rep_counts$n_pix[rep_counts$date == dt])),
+  pi=sapply(lc, `[[`, "pi"), a=sapply(lc, `[[`, "a"), b=sapply(lc, `[[`, "b"),
+  constrained=names(lc) %in% c("for2004", "for2021")) |>
+  arrange(date) |>
+  mutate(across(c(pi, a, b), ~ round(.x, 3)))
+write_csv(lc_params, here(out_dir, subdir, "alt_ref_lc_params.csv"))
+
+# Ceiling for a reference made of the majority of k interpreters. As in
+# section 4, interpretations at the two dates are assumed independent:
+# ceiling_loss = P(F | F) at t1 * P(NF | NF) at t2,
+# ceiling_gain = P(NF | NF) at t1 * P(F | F) at t2.
+ceiling_k <- bind_rows(lapply(c(1, 3, 5, 7, 9), function(k) {
+  g04 <- agree_k(lc$for2004, k); g08 <- agree_k(lc$for2008, k)
+  g21 <- agree_k(lc$for2021, k)
+  tibble(k,
+         loss_0408=g04[["FF"]] * g08[["NN"]], loss_0821=g08[["FF"]] * g21[["NN"]],
+         gain_0408=g04[["NN"]] * g08[["FF"]], gain_0821=g08[["NN"]] * g21[["FF"]])
+}))
+
+# Check: for k = 1, same ceiling as in section 4
+ceil1 <- bind_rows(lapply(res, `[[`, "ceiling"))
+stopifnot(
+  abs(ceiling_k$loss_0408[1] - ceil1$ua_ceiling[ceil1$period == "2004--2008" & ceil1$class == "loss"]) < 1e-3,
+  abs(ceiling_k$gain_0408[1] - ceil1$ua_ceiling[ceil1$period == "2004--2008" & ceil1$class == "gain"]) < 1e-3,
+  abs(ceiling_k$loss_0821[1] - ceil1$ua_ceiling[ceil1$period == "2008--2021" & ceil1$class == "loss"]) < 1e-3,
+  abs(ceiling_k$gain_0821[1] - ceil1$ua_ceiling[ceil1$period == "2008--2021" & ceil1$class == "gain"]) < 1e-3)
+
+ceiling_k |>
+  mutate(across(-k, ~ round(.x, 3))) |>
+  write_csv(here(out_dir, subdir, "alt_ref_ceiling_k.csv"))
 
 # End

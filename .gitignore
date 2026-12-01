@@ -8,6 +8,9 @@ outputs/8_forest_fragmentation_2025
 article/figures
 article/article.pdf
 
+# Python
+__pycache__/
+
 # Emacs
 .dir-locals.el
 

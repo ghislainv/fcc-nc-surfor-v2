@@ -3,7 +3,6 @@ library(readr)
 library(glue)
 library(dplyr)
 library(here)
-library(caret)  # Confusion matrices
 
 # NOTES:
 # Between 2004 and 2008, plotid and sampleid correspond between dates.
@@ -52,8 +51,8 @@ format_data <- function() {
   df_2004 <- df_2004 |>
     group_by(plotid, sampleid) |>
     # Set "Non interprétable" if two different interpretations
-    mutate(Classification = ifelse(length(unique(Classification)) == 2,
-                                   "Non interprétable", Classification)) |>
+    mutate(Classification = if (length(unique(Classification)) == 2)
+                                   "Non interprétable" else Classification) |>
     # Majority of the observations per pixel
     filter(Classification == names(which.max(table(Classification)))) |>
     slice(1) |>
@@ -64,8 +63,8 @@ format_data <- function() {
     # Set "Non interprétable" if three different interpretations (in fact it is never the case)
     mutate(Commentaire = paste("agreement:", max(table(Classification)),
                                "/", length(Classification))) |>
-    mutate(Classification = ifelse(length(unique(Classification)) == 3,
-                                   "Non interprétable", Classification)) |> 
+    mutate(Classification = if (length(unique(Classification)) == 3)
+                                   "Non interprétable" else Classification) |> 
     # Majority of the observations per pixel
     filter(Classification == names(which.max(table(Classification)))) |>
     slice(1) |>
@@ -74,8 +73,8 @@ format_data <- function() {
   df_2021 <- df_2021 |>
     group_by(plotid, sampleid) |>
     # Set "Non interprétable" if two different interpretations
-    mutate(Classification = ifelse(length(unique(Classification)) == 2,
-                                   "Non interprétable", Classification)) |>
+    mutate(Classification = if (length(unique(Classification)) == 2)
+                                   "Non interprétable" else Classification) |>
     # Majority of the observations per pixel
     filter(Classification == names(which.max(table(Classification)))) |>
     slice(1) |>
@@ -123,8 +122,8 @@ format_data <- function() {
     # Set "Non interprétable" if three different interpretations (in fact it is never the case)
     mutate(Commentaire = paste("agreement:", max(table(Classification)),
                                "/", length(Classification))) |>
-    mutate(Classification = ifelse(length(unique(Classification)) == 3,
-                                   "Non interprétable", Classification)) |> 
+    mutate(Classification = if (length(unique(Classification)) == 3)
+                                   "Non interprétable" else Classification) |> 
     # Majority of the observations per pixel
     filter(Classification == names(which.max(table(Classification)))) |>
     slice(1) |>

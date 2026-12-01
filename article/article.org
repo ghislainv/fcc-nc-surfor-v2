@@ -151,13 +151,13 @@ We used the 2021 forest cover photo-interpretation dataset to estimate the optim
 
 *** Forest cover
 
-(OA, UA and PA. Should be weighted by the area).
+We compared the GFC and TMF forest cover maps with four consensus reference datasets: the 2021 forest/non-forest dataset, and the 2004, 2008 and 2021 datasets used for the analysis of forest cover change. The 2008 dataset pooled the pixels of the two change periods (2004--2008 and 2008--2021). For the GFC maps, we used the optimal tree cover threshold $\theta^{\star}$ (section [[#sec:gfc-perc]]). For each date $y$, the forest cover map corresponded to the state of the pixel at the end of year $y-1$ (GFC loss up to year $y-1$, and TMF band "Dec$(y-1)$"). For each dataset and product, we computed the confusion matrix between the map and the reference, from which we derived the overall accuracy (OA), and the user's (UA) and producer's (PA) accuracies of the classes "forest" and "non-forest" [cite:@Olofsson2014]. The UA of a class is the proportion of pixels mapped in this class that belong to the same class in the reference, and the PA is the proportion of reference pixels of a class that were mapped in this class.
 
-We compared the TMF and GFC 2021 forest cover maps against the photo-interpretation reference dataset by computing confusion matrices. We computed the overall accuracy, as well as the user's and producer's accuracies of each class "forest" or "non-forest".  [cite/t:@Olofsson2014].
+The 2021 forest/non-forest dataset was obtained by random sampling, so that all pixels had the same probability of being sampled, and the accuracy indices can be considered as estimates of the accuracy of the maps over the Southern Province. In contrast, the 2004, 2008 and 2021 datasets were obtained by stratified sampling on the loss and gain classes of GFC and TMF, and over-represent the pixels mapped as change by at least one product. For these datasets, the accuracy indices are sample-based indices, not area-weighted estimates. They were used to compare products and dates rather than to estimate the accuracy of the maps.
 
 *** Forest cover change
 
-We computed the UA of the GFC and TMF maps for the classes "loss" and "gain" against the consensus reference. We also computed the producer's accuracy (PA) of these classes, i.e. the proportion of reference pixels of a class that were mapped in this class, as an indication only. Because pixels stable in both GFC and TMF were only sampled as neighbours of cluster centres, changes missed by both products were not representatively sampled, so that the PA is an upper bound (see section [[#sec:photo-int-change]] for the sampling design). We compared the PA with the UA to assess whether commission errors were compensated by omission errors. To characterize the commission errors, we computed the proportions of pixels of each consensus class ("loss", "gain", "stable forest", "stable non-forest") among the pixels mapped as loss or gain by each product. These UA are sample-based indices, not weighted by the area of the strata [cite:@Olofsson2014].
+We computed the UA of the GFC and TMF maps for the classes "loss" and "gain" against the consensus reference. We also computed the producer's accuracy (PA) of these classes, as an indication only. Because pixels stable in both GFC and TMF were only sampled as neighbours of cluster centres, changes missed by both products were not representatively sampled, so that the PA is an upper bound (see section [[#sec:photo-int-change]] for the sampling design). We compared the PA with the UA to assess whether commission errors were compensated by omission errors. To characterize the commission errors, we computed the proportions of pixels of each consensus class ("loss", "gain", "stable forest", "stable non-forest") among the pixels mapped as loss or gain by each product. These UA are sample-based indices, not weighted by the area of the strata [cite:@Olofsson2014].
 
 ** Effect of interpreter variability on the accuracy of forest cover change maps
 
@@ -165,9 +165,13 @@ Because the reference data are themselves uncertain, a change map cannot be expe
 
 We first estimated, for each date, the probability $p$ that another interpreter chosen at random classifies a pixel as forest, given the class (forest or non-forest) assigned to this pixel by one interpreter. This probability was estimated from the replicated pixels only, including those excluded from the consensus because of disagreement. We used all pairs of labels given by two different interpreters, in both directions, excluding "not interpretable" labels: 426 pixels (426 pairs) for 2004, 837 pixels (2,511 pairs) for 2008 and 362 pixels (362 pairs) for 2021.
 
-We then applied these probabilities to all the pixels of the consensus change reference datasets (8,737 pixels for 2004--2008 and 7,327 for 2008--2021), according to their consensus class at each date. Assuming independence between the two dates, another interpreter chosen at random classifies a pixel as loss with probability $p_1 (1 - p_2)$ and as gain with probability $(1 - p_1) p_2$, where $p_1$ and $p_2$ are the probabilities at the first and second dates. The expected UA of a map for a class (loss or gain) is the mean of this probability over the pixels mapped in this class, so no simulation was needed. We first computed this expected UA for a hypothetical map identical to the consensus, i.e. a map that would be perfect if the consensus were the truth. Even such a map would not reach a UA of 1 against another interpreter, because interpreters disagree. Its expected UA therefore approximates the upper bound of the UA that a map can be expected to reach given interpreter variability (hereafter the ceiling). It was computed on the pixels classified as loss or gain in the consensus (1,037 and 1,133 pixels for 2004--2008, and 1,120 and 698 for 2008--2021). We computed the same expected UA for the GFC and TMF maps (hereafter UA alt.), on the pixels mapped as loss or gain by each product. Because both quantities are evaluated against the same reference (another interpreter chosen at random), we can compare UA alt. to the ceiling.
+We then applied these probabilities to all the pixels of the consensus change reference datasets (8,737 pixels for 2004--2008 and 7,327 for 2008--2021), according to their consensus class at each date. Assuming independence between the two dates, another interpreter chosen at random classifies a pixel as loss with probability $p_1 (1 - p_2)$ and as gain with probability $(1 - p_1) p_2$, where $p_1$ and $p_2$ are the probabilities at the first and second dates. The expected UA of a map for a class (loss or gain) is the mean of this probability over the pixels mapped in this class, so no simulation was needed. We first computed this expected UA for a hypothetical map identical to the consensus, i.e. a map that would be perfect if the consensus were the truth. Even such a map would not reach a UA of 1 against another interpreter, because interpreters disagree. Its expected UA therefore approximates the upper bound of the UA that a map can be expected to reach given interpreter variability (hereafter the ceiling). It was computed on the pixels classified as loss or gain in the consensus (1,050 and 1,104 pixels for 2004--2008, and 1,127 and 696 for 2008--2021). We computed the same expected UA for the GFC and TMF maps (hereafter UA alt.), on the pixels mapped as loss or gain by each product. Because both quantities are evaluated against the same reference (another interpreter chosen at random), we can compare UA alt. to the ceiling.
 
 ** Comparison with the 2015 forest cover map derived from aerial photographs
+
+We compared the GFC and TMF forest cover maps for the year 2015 with the forest map of New Caledonia produced by [cite/t:@Birnbaum2024]. This map was obtained by manual digitization, at the 1:3,000 scale, of a mosaic of aerial photographs and very high resolution satellite images (Pléiades, QuickBird and Sentinel-2) acquired between 2009 and 2021, with a maximum spatial resolution of 0.5 m. It covers the North and South Provinces (the Loyalty Islands are not included) and uses a forest definition similar to ours: vegetation higher than 5 m, with a continuous canopy, covering at least 0.5 ha. Given the dates of the images, we considered this map as representative of the forest cover around 2015. Unlike the photo-interpretation datasets, this map provides a wall-to-wall reference, which allows comparing forest areas and the spatial distribution of the differences between maps.
+
+We rasterized the forest polygons on a 30 m grid in the UTM 58S projection (EPSG:32758), considering as forest all the pixels touched by a polygon, and restricted the analysis to the land pixels of the North and South Provinces. We derived the 2015 forest cover map from GFC using the optimal tree cover threshold $\theta^{\star} = 65$ % for the year 2020 and removing the pixels with tree cover loss in 2001--2014. For TMF, we considered as forest in 2015 the pixels that were forest in 2005 and remained forest until 2015 (stable forest), forest regrowth being excluded. These two maps were obtained with the geefcc Python package, which uses Google Earth Engine [cite:@Gorelick2017], and were reprojected on the same 30 m grid. For each product, we computed the forest area and the confusion matrix (in hectares) using the forest map of [cite/t:@Birnbaum2024] as reference. We derived the overall accuracy (OA), and the user's (UA) and producer's (PA) accuracies of the classes "forest" and "non-forest". We also computed the OA between the GFC and TMF maps.
 
 ** Deriving 2005--2015--2025 forest cover change maps from TMF for New Caledonia
 
@@ -183,17 +187,25 @@ Interpreter disagreement was substantial (Table [[tab:disag]]). Among the pixels
 
 ** Accuracy of forest cover maps
 
+For the 2021 forest/non-forest dataset ($n = 8,929$ pixels), the OA was 0.82 for GFC and 0.84 for TMF (Table [[tab:for-acc]]). The two products differed in the balance between commission and omission errors for the forest class. For GFC, the UA of the forest class (0.86) was higher than its PA (0.77): GFC missed more forest than it wrongly mapped as forest. For TMF, the UA (0.82) was lower than the PA (0.87): TMF mapped more non-forest as forest than it missed forest. The non-forest class showed the opposite pattern, with UA and PA of 0.79 and 0.87 for GFC, and 0.86 and 0.80 for TMF.
+
+For the datasets of the change analysis, the OA was lower, ranging from 0.67 to 0.73 for GFC and from 0.69 to 0.77 for TMF (Table [[tab:for-acc]]). TMF had a higher OA than GFC at each date, and the OA of both products was highest in 2021. In these datasets, the PA of the forest class was low (0.30--0.34 for GFC and 0.34--0.57 for TMF), as was its UA (0.50--0.55 for GFC and 0.56--0.60 for TMF). The two products thus classified a large part of the reference forest pixels as non-forest. The non-forest class was better classified, with UA between 0.70 and 0.83 and PA between 0.83 and 0.89.
+
+In the North and South Provinces (1,683,598 ha of land), the forest area in 2015 was 649,331 ha (38.6 %) according to the reference forest map of [cite/t:@Birnbaum2024], 625,840 ha (37.2 %) according to GFC, and 675,836 ha (40.1 %) according to TMF. The OA of the two products against the reference map was similar (0.84 for both). As for the 2021 forest/non-forest dataset, GFC underestimated the forest area, with a UA of the forest class (0.80) higher than its PA (0.77), while TMF overestimated it, with a UA (0.78) lower than its PA (0.81). For the non-forest class, the UA and PA were 0.86 and 0.88 for GFC, and 0.88 and 0.86 for TMF. The agreement between the GFC and TMF maps was higher than the agreement of each product with the reference map (OA = 0.87). The differences between the TMF and the reference maps were mostly located along forest edges and in narrow strips of forest, likely riparian forests, which were mapped as forest in the reference map but not by TMF (Fig. [[fig:amap-map]]).
+
 ** Accuracy of forest cover change maps
 
-The consensus change reference datasets included 8,737 pixels for 2004--2008 and 7,327 pixels for 2008--2021. Of these, 1,037 and 1,120 pixels were classified as loss, and 1,133 and 698 pixels as gain, for 2004--2008 and 2008--2021 respectively.
+The consensus change reference datasets included 8,737 pixels for 2004--2008 and 7,327 pixels for 2008--2021. Of these, 1,050 and 1,127 pixels were classified as loss, and 1,104 and 696 pixels as gain, for 2004--2008 and 2008--2021 respectively.
 
-Against the consensus reference, the UA of the loss class was 0.48 for GFC (630 pixels mapped as loss) and 0.35 for TMF (445 pixels) for 2004--2008, and 0.33 for GFC (531 pixels) and 0.34 for TMF (1,113 pixels) for 2008--2021. The UA of the gain class was 0.22 for GFC (373 pixels) and 0.24 for TMF (227 pixels) for 2004--2008, and 0.32 for TMF (464 pixels) for 2008--2021. GFC gain was not evaluated for 2008--2021, as it is not available after 2012.
+Against the consensus reference, the UA of the loss class was 0.48 for GFC (630 pixels mapped as loss) and 0.35 for TMF (445 pixels) for 2004--2008, and 0.34 for GFC (531 pixels) and 0.35 for TMF (1,113 pixels) for 2008--2021. The UA of the gain class was 0.20 for GFC (373 pixels) and 0.23 for TMF (227 pixels) for 2004--2008, and 0.32 for TMF (464 pixels) for 2008--2021. GFC gain was not evaluated for 2008--2021, as it is not available after 2012.
 
-When one interpreter had classified a pixel as forest, the probability that another interpreter chosen at random also classified it as forest was 0.69, 0.78 and 0.72 for 2004, 2008 and 2021 respectively. When one interpreter had classified a pixel as non-forest, the probability that another interpreter classified it as forest was 0.12, 0.13 and 0.21. As a consequence, the ceiling, i.e. the expected UA of a map identical to the consensus when evaluated against another interpreter, was only 0.60 for 2004--2008 and 0.61 for 2008--2021 for the loss class, and 0.69 for 2004--2008 and 0.63 for 2008--2021 for the gain class (Table [[tab:change-ua]]). Evaluated against another interpreter, the expected UA of the loss class was 0.34 for GFC and 0.28 for TMF for 2004--2008, and 0.29 for both products for 2008--2021, i.e. 47 to 57% of the ceiling. The expected UA of the gain class was 0.25 for GFC and 0.30 for TMF for 2004--2008 (36 and 44% of the ceiling), and 0.31 for TMF for 2008--2021 (50% of the ceiling). Compared with the UA against the consensus, the expected UA against another interpreter was lower for the loss class and similar or higher for the gain class.
+Among the pixels mapped as loss, the main source of commission error was pixels classified as stable non-forest in the consensus reference (39 to 47%), far ahead of stable forest (7 to 16%) and gain (4 to 8%) (Table [[tab:change-ua]]). The composition of the pixels mapped as gain was more variable between products and periods, mostly between stable non-forest and stable forest. For 2004--2008, 68% (GFC) and 32% (TMF) of the pixels mapped as gain were stable non-forest, while 9% (GFC) and 40% (TMF) were stable forest. For 2008--2021, 47% of the pixels mapped as gain by TMF were stable non-forest and 15% were stable forest. Only 3 to 7% of the pixels mapped as gain were loss in the reference.
 
-Among the pixels mapped as loss, the main source of commission error was pixels classified as stable non-forest in the consensus reference (39 to 47%), far ahead of stable forest (7 to 17%) and gain (4 to 8%) (Table [[tab:change-ua]]). The composition of the pixels mapped as gain was more variable between products and periods, mostly between stable non-forest and stable forest. For 2004--2008, 66% (GFC) and 31% (TMF) of the pixels mapped as gain were stable non-forest, while 9% (GFC) and 41% (TMF) were stable forest. For 2008--2021, 47% of the pixels mapped as gain by TMF were stable non-forest and 15% were stable forest. Only 3 to 7% of the pixels mapped as gain were loss in the reference.
+As an indication, the PA of the loss class was 0.29 for GFC and 0.15 for TMF for 2004--2008, and 0.16 for GFC and 0.34 for TMF for 2008--2021. The PA of the gain class was 0.07 for GFC and 0.05 for TMF for 2004--2008, and 0.21 for TMF for 2008--2021. For all products, periods and classes, the PA was lower than the UA (Table [[tab:change-ua]]).
 
-As an indication, the PA of the loss class was 0.29 for GFC and 0.15 for TMF for 2004--2008, and 0.16 for GFC and 0.34 for TMF for 2008--2021. The PA of the gain class was 0.07 for GFC and 0.05 for TMF for 2004--2008, and 0.21 for TMF for 2008--2021. For all products, periods and classes, the PA was lower than or equal to the UA (Table [[tab:change-ua]]).
+** Effect of interpreter variability on the accuracy of forest cover change maps
+
+When one interpreter had classified a pixel as forest, the probability that another interpreter chosen at random also classified it as forest was 0.69, 0.78 and 0.72 for 2004, 2008 and 2021 respectively. When one interpreter had classified a pixel as non-forest, the probability that another interpreter classified it as forest was 0.12, 0.13 and 0.21. As a consequence, the ceiling, i.e. the expected UA of a map identical to the consensus when evaluated against another interpreter, was only 0.60 for 2004--2008 and 0.61 for 2008--2021 for the loss class, and 0.69 for 2004--2008 and 0.63 for 2008--2021 for the gain class (Table [[tab:change-ua]]). Evaluated against another interpreter, the expected UA of the loss class was 0.34 for GFC and 0.28 for TMF for 2004--2008, and 0.29 for both products for 2008--2021, i.e. 47 to 57% of the ceiling. The expected UA of the gain class was 0.24 for GFC and 0.29 for TMF for 2004--2008 (35 and 43% of the ceiling), and 0.31 for TMF for 2008--2021 (50% of the ceiling). Compared with the UA against the consensus, the expected UA against another interpreter was lower for the loss class and similar or higher for the gain class.
 
 ** Forest cover, deforestation, regrowth and forest fragmentation in 2005--2025
 
@@ -203,7 +215,7 @@ As an indication, the PA of the loss class was 0.29 for GFC and 0.15 for TMF for
 
 ** Effect of interpreter variability on the accuracy of forest cover change maps
 
-User's accuracies for forest loss were low (0.33--0.48 depending on the product and period; Table [[tab:change-ua]]). Such values must be interpreted in the light of the uncertainty of the reference data. Interpreters disagreed on 21--26 % of the pixels (Table [[tab:disag]]), and forest loss requires two correct interpretations (forest at the first date, non-forest at the second). A map identical to the consensus would thus reach a user's accuracy of only 0.60--0.61 for loss when evaluated against the classification of another interpreter. Evaluated against the same reference, the two products reached about half of this ceiling (47--57 %). Most of the remaining commission errors were pixels classified as stable non-forest by the interpreters (39--47 % of the pixels mapped as loss), which suggests a confusion between forest and other tree-covered or shrubby vegetation types (notably mining maquis) in the products. Forest gain was even harder to detect (user's accuracy of 0.22--0.32), with 9--41 % of the pixels mapped as gain being stable forest and 31--66 % stable non-forest according to the interpreters. Producer's accuracies, given as an indication only, were low (0.15--0.34 for loss and 0.05--0.21 for gain) and must be considered as upper bounds. The sample was stratified on the loss and gain classes of GFC and TMF, and only the central pixel of each cluster was drawn from these strata. Pixels that are stable in both products were thus only sampled as neighbouring pixels of cluster centres, so changes missed by both products were not representatively sampled. Low accuracies for change should therefore be expected, and the figures reported here are sample-based indices rather than area-weighted estimates [cite:@Olofsson2014]. Despite the high commission errors observed for the loss class, the comparison of the producer's and user's accuracies does not indicate an overestimation of deforestation. Since UA = TP / $n_{\text{map}}$ and PA = TP / $n_{\text{ref}}$ (with TP the number of correctly mapped pixels), a PA lower than or equal to the UA means that the number of pixels of the class in the consensus reference was at least as large as the number of pixels mapped in this class: omission errors at least compensated for commission errors. The PA was never higher than the UA (equal for TMF loss in 2008--2021). As the PA values are upper bounds, true omission errors are probably larger, which reinforces this conclusion. Only an area-weighted estimation could confirm it. A natural perspective would be to complement the current stratified samples with a random sample of the stratum of pixels stable in both products, within the area covered by both the 2007/2008 aerial photographs and the 2021 Pléiades images. Such a design, with mutually exclusive strata and known inclusion probabilities, would allow estimating unbiased producer's accuracies, omission errors, and area-weighted accuracies and change areas with their confidence intervals [cite:@Olofsson2014].
+User's accuracies for forest loss were low (0.34--0.48 depending on the product and period; Table [[tab:change-ua]]). Such values must be interpreted in the light of the uncertainty of the reference data. Interpreters disagreed on 21--26 % of the pixels (Table [[tab:disag]]), and forest loss requires two correct interpretations (forest at the first date, non-forest at the second). A map identical to the consensus would thus reach a user's accuracy of only 0.60--0.61 for loss when evaluated against the classification of another interpreter. Evaluated against the same reference, the two products reached about half of this ceiling (47--57 %). The ceiling would rise quickly if the reference were based on several interpreters. Under a latent class model of interpreter errors, a reference defined as the majority of 3, 5 and 7 interpreters would raise the ceiling for loss to 0.84--0.85, 0.93--0.94 and 0.96--0.97, respectively (Supplementary section [[#sec:supp-ninterp]], Table [[tab:ceiling-k]]). These numbers of interpreters should be considered as minima, as interpreters probably make correlated errors on the most difficult pixels (e.g. mining maquis, forest edges), which reduces the benefit of a majority vote. Most of the remaining commission errors were pixels classified as stable non-forest by the interpreters (39--47 % of the pixels mapped as loss), which suggests a confusion between forest and other tree-covered or shrubby vegetation types (notably mining maquis) in the products. Forest gain was even harder to detect (user's accuracy of 0.20--0.32), with 9--40 % of the pixels mapped as gain being stable forest and 32--68 % stable non-forest according to the interpreters. Producer's accuracies, given as an indication only, were low (0.15--0.34 for loss and 0.05--0.21 for gain) and must be considered as upper bounds. The sample was stratified on the loss and gain classes of GFC and TMF, and only the central pixel of each cluster was drawn from these strata. Pixels that are stable in both products were thus only sampled as neighbouring pixels of cluster centres, so changes missed by both products were not representatively sampled. Low accuracies for change should therefore be expected, and the figures reported here are sample-based indices rather than area-weighted estimates [cite:@Olofsson2014]. Despite the high commission errors observed for the loss class, the comparison of the producer's and user's accuracies does not indicate an overestimation of deforestation. Since UA = TP / $n_{\text{map}}$ and PA = TP / $n_{\text{ref}}$ (with TP the number of correctly mapped pixels), a PA lower than or equal to the UA means that the number of pixels of the class in the consensus reference was at least as large as the number of pixels mapped in this class: omission errors at least compensated for commission errors. The PA was always lower than the UA. As the PA values are upper bounds, true omission errors are probably larger, which reinforces this conclusion. Only an area-weighted estimation could confirm it. A natural perspective would be to complement the current stratified samples with a random sample of the stratum of pixels stable in both products, within the area covered by both the 2007/2008 aerial photographs and the 2021 Pléiades images. Such a design, with mutually exclusive strata and known inclusion probabilities, would allow estimating unbiased producer's accuracies, omission errors, and area-weighted accuracies and change areas with their confidence intervals [cite:@Olofsson2014].
 
 ** Figures of forest cover and deforestation in New-Caledonia
 
@@ -219,7 +231,7 @@ User's accuracies for forest loss were low (0.33--0.48 depending on the product 
 
 * Figures
 
-** Figure X
+** Figure X                                                         :ignore:
 
 #+NAME: fig:fcc-2015-2025
 #+CAPTION: *Map of forest cover change for 2015--2025.*
@@ -228,7 +240,7 @@ User's accuracies for forest loss were low (0.33--0.48 depending on the product 
 
 #+LATEX: \newpage
 
-** Figure X
+** Figure X                                                         :ignore:
 
 #+NAME: fig:dist-edge
 #+CAPTION: *Distribution of 30 m forest pixels in classes of distance to forest edge.* For year 2025.
@@ -237,7 +249,7 @@ User's accuracies for forest loss were low (0.33--0.48 depending on the product 
 
 #+LATEX: \newpage
 
-** Figure X
+** Figure X                                                         :ignore:
 
 #+NAME: fig:amap-map
 #+CAPTION: *Comparing TMF derived map with forest cover map derived from aerial photographs for the year 2015.*
@@ -246,12 +258,12 @@ User's accuracies for forest loss were low (0.33--0.48 depending on the product 
 
 #+LATEX: \newpage
 
-** Figure X
+** Figure X                                                         :ignore:
 
 #+NAME: fig:gfc-perc
 #+CAPTION: *Identifying the best tree cover threshold for defining forest with the GFC product.*
 #+ATTR_LATEX: :width 0.8\linewidth :placement [H]
-[[file:figures/plot_accuracy_gfc_perc.pdf]]
+[[file:figures/gfc_perc_plot_accuracy.pdf]]
 
 #+LATEX: \newpage
 
@@ -261,7 +273,7 @@ User's accuracies for forest loss were low (0.33--0.48 depending on the product 
 
 #+NAME: cap-disag
 #+begin_src org :results output org :exports none
-*Disagreement statistics per dataset.* This table presents the raw percentage of disagreement $\%_{\text{disag}}$ and the Krippendorff's alpha ($\alpha_{K}$) for each dataset and for all datasets combined. The dataset =for2021_fnf= was used to evaluate the forest/non-forest cover in 2021. The three other datasets =for2004=, =for2008=, and =for2021= were used to evaluate the forest cover change in 2004--2008--2021. Krippendorff's alpha (here in %) ranges from 100 (perfect agreement) to 0 (agreement no better than chance). $n_{C}$ is the number of pixel clusters (3 \times 3 pixels with 30 m resolution each), $n_{p}$ is the number of pixels, $n_{\text{rep}}$ is the number of pixels analyzed by several interpreters, $\%_{\text{rep}}$ is the percentage of pixels analyzed by several interpreters, $n_{\text{disag}}$ is the number of disagreements, $D_{o}$ is the observed disagreement (percentage of discordant pairs among all pairs), $D_{e}$ is the expected percentage of disagreement by chance. $D_o$ differs from the raw percentage of disagreement, which only counts the proportion of pixels with disagreement.@@latex:\label{tab:disag}@@\\
+*Disagreement statistics per dataset.* This table presents the raw percentage of disagreement $\%_{\text{disag}}$ and the Krippendorff's alpha ($\alpha_{K}$) for each dataset and for all datasets combined. The dataset 2021 (F/NF) was used to evaluate the forest/non-forest cover in 2021. The three other datasets (2004, 2008 and 2021) were used to evaluate the forest cover change in 2004--2008--2021. Krippendorff's alpha (here in %) ranges from 100 (perfect agreement) to 0 (agreement no better than chance). $n_{C}$ is the number of pixel clusters (3 \times 3 pixels with 30 m resolution each), $n_{p}$ is the number of pixels, $n_{\text{rep}}$ is the number of pixels analyzed by several interpreters, $\%_{\text{rep}}$ is the percentage of pixels analyzed by several interpreters, $n_{\text{disag}}$ is the number of disagreements, $D_{o}$ is the observed disagreement (percentage of discordant pairs among all pairs), $D_{e}$ is the expected percentage of disagreement by chance. $D_o$ differs from the raw percentage of disagreement, which only counts the proportion of pixels with disagreement.@@latex:\label{tab:disag}@@\\
 #+end_src
 
 #+NAME: tab:disag
@@ -269,6 +281,7 @@ User's accuracies for forest loss were low (0.33--0.48 depending on the product 
 import pandas as pd
 from tabulate import tabulate
 df = pd.read_csv("../outputs/1_disag/out_disag_by_dataset.csv")
+df["dataset"] = df["dataset"].replace({"for2004": "2004", "for2008": "2008", "for2021": "2021", "for2021_fnf": "2021 (F/NF)"})
 var_names = ["Dataset", r"$n_{C}$", r"$n_{p}$", r"$n_{\text{rep}}$", r"$\%_{\text{rep}}$", r"$n_{\text{disag}}$", r"$\%_{\text{disag}}$", r"$D_{o}$", r"$D_{e}$", r"$\alpha_{K}$"]
 floatfmt = [".1f"] * (len(var_names) - 1) + [".2f"]
 tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", floatfmt=floatfmt, showindex=False)
@@ -278,17 +291,59 @@ header + tbl
 #+END_src
 
 #+RESULTS: tab:disag
-#+CAPTION: *Disagreement statistics per dataset.* This table presents the raw percentage of disagreement $\%_{\text{disag}}$ and the Krippendorff's alpha ($\alpha_{K}$) for each dataset and for all datasets combined. The dataset =for2021_fnf= was used to evaluate the forest/non-forest cover in 2021. The three other datasets =for2000=, =for2008=, and =for2021= were used to evaluate the forest cover change in 2000--2008--2021. Krippendorff's alpha (here in %) ranges from 100 (perfect agreement) to 0 (agreement no better than chance). $n_{C}$ is the number of pixel clusters (3 \times 3 pixels with 30 m resolution each), $n_{p}$ is the number of pixels, $n_{\text{rep}}$ is the number of pixels analyzed by several interpreters, $\%_{\text{rep}}$ is the percentage of pixels analyzed by several interpreters, $n_{\text{disag}}$ is the number of disagreements, $D_{o}$ is the observed disagreement (percentage of discordant pairs among all pairs), $D_{e}$ is the expected percentage of disagreement by chance. $D_o$ differs from the raw percentage of disagreement, which only counts the proportion of pixels with disagreement.@@latex:\label{tab:disag}@@\\
+#+CAPTION: *Disagreement statistics per dataset.* This table presents the raw percentage of disagreement $\%_{\text{disag}}$ and the Krippendorff's alpha ($\alpha_{K}$) for each dataset and for all datasets combined. The dataset 2021 (F/NF) was used to evaluate the forest/non-forest cover in 2021. The three other datasets (2004, 2008 and 2021) were used to evaluate the forest cover change in 2004--2008--2021. Krippendorff's alpha (here in %) ranges from 100 (perfect agreement) to 0 (agreement no better than chance). $n_{C}$ is the number of pixel clusters (3 \times 3 pixels with 30 m resolution each), $n_{p}$ is the number of pixels, $n_{\text{rep}}$ is the number of pixels analyzed by several interpreters, $\%_{\text{rep}}$ is the percentage of pixels analyzed by several interpreters, $n_{\text{disag}}$ is the number of disagreements, $D_{o}$ is the observed disagreement (percentage of discordant pairs among all pairs), $D_{e}$ is the expected percentage of disagreement by chance. $D_o$ differs from the raw percentage of disagreement, which only counts the proportion of pixels with disagreement.@@latex:\label{tab:disag}@@\\
 #+ATTR_LATEX: :booktabs t :font \small
 | Dataset      |   $n_{C}$ |   $n_{p}$ |   $n_{\text{rep}}$ |   $\%_{\text{rep}}$ |   $n_{\text{disag}}$ |   $\%_{\text{disag}}$ |   $D_{o}$ |   $D_{e}$ |   $\alpha_{K}$ |
 |--------------+-----------+-----------+--------------------+---------------------+----------------------+-----------------------+-----------+-----------+----------------|
-| for2004      |      1000 |      9000 |                450 |                 5.0 |                   96 |                  21.3 |      21.3 |      44.5 |          52.08 |
-| for2008      |      1850 |     16650 |                837 |                 5.0 |                  208 |                  24.9 |      16.6 |      46.5 |          64.40 |
-| for2021      |       850 |      7650 |                396 |                 5.2 |                  102 |                  25.8 |      25.8 |      55.2 |          53.36 |
-| for2021_fnf  |      1050 |      9450 |                486 |                 5.1 |                  114 |                  23.5 |      15.6 |      57.2 |          72.65 |
+| 2004         |      1000 |      9000 |                450 |                 5.0 |                   96 |                  21.3 |      21.3 |      44.5 |          52.08 |
+| 2008         |      1850 |     16650 |                837 |                 5.0 |                  208 |                  24.9 |      16.6 |      46.5 |          64.40 |
+| 2021         |       850 |      7650 |                396 |                 5.2 |                  102 |                  25.8 |      25.8 |      55.2 |          53.36 |
+| 2021 (F/NF)  |      1050 |      9450 |                486 |                 5.1 |                  114 |                  23.5 |      15.6 |      57.2 |          72.65 |
 | All combined |      4750 |     42750 |               2169 |                 5.1 |                  520 |                  24.0 |      18.4 |      53.3 |          65.53 |
 
+#+LATEX: \newpage
+
 ** Table 2                                                          :ignore:
+
+#+NAME: cap-for-acc
+#+begin_src org :results output org :exports none
+*Accuracy of the GFC and TMF forest cover maps.* For each reference dataset and product (GFC or TMF), the table gives the number of pixels of the consensus reference dataset ($n$), the overall accuracy (OA), and the user's (UA) and producer's (PA) accuracies of the forest (F) and non-forest (NF) classes. The datasets 2004, 2008 and 2021 come from the stratified sampling used for the analysis of forest cover change (the 2008 dataset pools the pixels of the two change periods). The dataset 2021 (F/NF) comes from the random sampling used to assess the 2021 forest cover map. GFC forest was defined with the optimal tree cover threshold $\theta^{\star} = 65$ %. For the change datasets, values are sample-based indices, not weighted by the area of the strata.@@latex:\label{tab:for-acc}@@\\
+#+end_src
+
+#+NAME: tab:for-acc
+#+BEGIN_src python :results value raw :exports results :var cap=cap-for-acc
+import pandas as pd
+from tabulate import tabulate
+df = pd.read_csv("../outputs/3_val_for/val_for_accuracy.csv")
+df["dataset"] = df["dataset"].replace({"for2004": "2004", "for2008": "2008", "for2021": "2021", "for2021_fnf": "2021 (F/NF)"})
+df["map"] = df["map"].str.upper()
+df = df[["dataset", "map", "n", "oa", "ua_f", "pa_f", "ua_nf", "pa_nf"]]
+var_names = ["Dataset", "Product", "$n$", "OA", "UA\nF", "PA\nF", "UA\nNF", "PA\nNF"]
+floatfmt = ["", "", ".0f", ".2f", ".2f", ".2f", ".2f", ".2f"]
+tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", floatfmt=floatfmt, showindex=False)
+header = (f"#+CAPTION: {cap}\n"
+          "#+ATTR_LATEX: :booktabs t :font \\small\n")
+header + tbl
+#+END_src
+
+#+RESULTS: tab:for-acc
+#+CAPTION: *Accuracy of the GFC and TMF forest cover maps.* For each reference dataset and product (GFC or TMF), the table gives the number of pixels of the consensus reference dataset ($n$), the overall accuracy (OA), and the user's (UA) and producer's (PA) accuracies of the forest (F) and non-forest (NF) classes. The datasets 2004, 2008 and 2021 come from the stratified sampling used for the analysis of forest cover change (the 2008 dataset pools the pixels of the two change periods). The dataset 2021 (F/NF) comes from the random sampling used to assess the 2021 forest cover map. GFC forest was defined with the optimal tree cover threshold $\theta^{\star} = 65$ %. For the change datasets, values are sample-based indices, not weighted by the area of the strata.@@latex:\label{tab:for-acc}@@\\
+#+ATTR_LATEX: :booktabs t :font \small
+| Dataset     | Product   |   $n$ |   OA |   UA |   PA |   UA |   PA |
+|             |           |       |      |    F |    F |   NF |   NF |
+|-------------+-----------+-------+------+------+------+------+------|
+| 2004        | GFC       |  8750 | 0.67 | 0.50 | 0.31 | 0.72 | 0.85 |
+| 2004        | TMF       |  8750 | 0.69 | 0.56 | 0.34 | 0.73 | 0.87 |
+| 2008        | GFC       | 16585 | 0.67 | 0.54 | 0.30 | 0.70 | 0.87 |
+| 2008        | TMF       | 16585 | 0.71 | 0.59 | 0.46 | 0.75 | 0.83 |
+| 2021        | GFC       |  7374 | 0.73 | 0.55 | 0.34 | 0.77 | 0.89 |
+| 2021        | TMF       |  7374 | 0.77 | 0.60 | 0.57 | 0.83 | 0.85 |
+| 2021 (F/NF) | GFC       |  8929 | 0.82 | 0.86 | 0.77 | 0.79 | 0.87 |
+| 2021 (F/NF) | TMF       |  8929 | 0.84 | 0.82 | 0.87 | 0.86 | 0.80 |
+
+#+LATEX: \newpage
+
+** Table 3                                                          :ignore:
 
 #+NAME: cap-change-ua
 #+begin_src org :results output org :exports none
@@ -323,11 +378,11 @@ header + tbl
 |            |           |         |                    |      |      |   alt. |         |    (%) |    (%) |   (%) |   (%) |
 |------------+-----------+---------+--------------------+------+------+--------+---------+--------+--------+-------+-------|
 | 2004--2008 | GFC       | loss    |                630 | 0.48 | 0.29 |   0.34 |    0.60 |   48.4 |    5.6 |   7.0 |  39.0 |
-| 2004--2008 | GFC       | gain    |                373 | 0.22 | 0.07 |   0.25 |    0.69 |    3.2 |   21.7 |   9.1 |  66.0 |
-| 2004--2008 | TMF       | loss    |                445 | 0.35 | 0.15 |   0.28 |    0.60 |   35.3 |    7.9 |  16.6 |  40.2 |
-| 2004--2008 | TMF       | gain    |                227 | 0.24 | 0.05 |   0.30 |    0.69 |    4.4 |   24.2 |  40.5 |  30.8 |
-| 2008--2021 | GFC       | loss    |                531 | 0.33 | 0.16 |   0.29 |    0.61 |   33.3 |    5.1 |  14.5 |  47.1 |
-| 2008--2021 | TMF       | loss    |               1113 | 0.34 | 0.34 |   0.29 |    0.61 |   34.2 |    4.0 |  16.4 |  45.4 |
+| 2004--2008 | GFC       | gain    |                373 | 0.20 | 0.07 |   0.24 |    0.69 |    3.2 |   20.1 |   9.1 |  67.6 |
+| 2004--2008 | TMF       | loss    |                445 | 0.35 | 0.15 |   0.28 |    0.60 |   35.5 |    7.9 |  16.4 |  40.2 |
+| 2004--2008 | TMF       | gain    |                227 | 0.23 | 0.05 |   0.29 |    0.69 |    5.3 |   23.3 |  39.6 |  31.7 |
+| 2008--2021 | GFC       | loss    |                531 | 0.34 | 0.16 |   0.29 |    0.61 |   33.5 |    5.1 |  14.5 |  46.9 |
+| 2008--2021 | TMF       | loss    |               1113 | 0.35 | 0.34 |   0.29 |    0.61 |   34.6 |    4.0 |  16.4 |  45.0 |
 | 2008--2021 | TMF       | gain    |                464 | 0.32 | 0.21 |   0.31 |    0.63 |    6.5 |   31.9 |  15.1 |  46.6 |
 
 #+LATEX: \newpage
@@ -350,6 +405,21 @@ The study's raw data, code and outputs are available on [[https://github.com/ghi
 #+LATEX: \renewcommand{\theHtable}{S\arabic{table}}
 #+LATEX: \setcounter{table}{0}
 
+** Number of interpreters required to raise the ceiling of the user's accuracy
+:PROPERTIES:
+:CUSTOM_ID: sec:supp-ninterp
+:END:
+
+To estimate how the ceiling of the UA would increase if the reference were based on several interpreters, we used a latent class model of interpreter errors [cite:@Dawid1979]. For each date, each pixel has a true class, unknown, which is "forest" with probability $\pi$. As the model is fitted on the replicated pixels only (a few tens of clusters per date), $\pi$ is the proportion of true forest among these pixels and not an estimate of forest cover; it only acts as a nuisance parameter for the estimation of $a$ and $b$. Interpreters are assumed to be exchangeable and, given the true class, independent. Each interpreter classifies a forest pixel as forest with probability $a$ (sensitivity) and a non-forest pixel as non-forest with probability $b$ (specificity). For a pixel classified by $n$ interpreters, the number $j$ of "forest" labels thus follows a mixture of two binomial distributions:
+\[
+P(j) = \pi \binom{n}{j} a^{j} (1-a)^{n-j} + (1-\pi) \binom{n}{j} (1-b)^{j} b^{n-j}.
+\]
+The parameters $\pi$, $a$ and $b$ were estimated by maximum likelihood from the replicated pixels of each date ("not interpretable" labels excluded). The log-likelihood is $\sum_{i} \log P(j_i)$, the sum being over the replicated pixels. For 2008 and 2021 (forest/non-forest dataset), most replicated pixels were classified by three interpreters, and the model is just identified (three parameters for three degrees of freedom). For 2004 and 2021 (change dataset), the replicated pixels were classified by two interpreters only, and the model is not identifiable. We therefore fixed the ratio $(1-a)/(1-b)$ to the value estimated for the date with the same imagery: 2008 for 2004 (aerial photographs) and the 2021 forest/non-forest dataset for 2021 (Pléiades images).
+
+We then considered a reference defined as the majority of $k$ interpreters ($k$ odd). Its sensitivity is $A_k = P(X > k/2)$ with $X \sim \mathcal{B}(k, a)$, and its specificity $B_k$ is obtained in the same way from $b$. The probability that a second panel of $k$ interpreters classifies a pixel as forest when a first panel did is $[\pi A_k^2 + (1-\pi)(1-B_k)^2] / [\pi A_k + (1-\pi)(1-B_k)]$, and similarly for non-forest. As in the main analysis, interpretations at the two dates of a period were assumed independent, so that the ceiling for loss is the product of the probability of agreement on forest at the first date and of the probability of agreement on non-forest at the second date (and conversely for gain). For $k = 1$, the model reproduces exactly the probabilities $p$ estimated from the pairs of interpreters, and the ceiling obtained in the main analysis.
+
+The estimated parameters are given in Table [[tab:lc-params]], and the ceiling as a function of $k$ in Table [[tab:ceiling-k]]. A majority of 3, 5 and 7 interpreters would be needed to reach a ceiling of 0.80, 0.90 and 0.95 for the loss class, for both periods. These values rely on strong assumptions. First, errors are assumed independent given the true class, whereas interpreters probably make correlated errors on the most difficult pixels. Second, the independence between dates is probably optimistic, because a loss is rare and a pixel labelled as loss is therefore more often an interpretation error than suggested by the marginal probabilities. Third, the model is just identified and its fit cannot be tested, and the parameters for 2004 and 2021 rely on a borrowed constraint. The numbers of interpreters given here should therefore be considered as minima.
+
 ** Table S1 retained pixels per date                                :ignore:
 
 #+NAME: cap-valid-obs
@@ -362,7 +432,8 @@ The study's raw data, code and outputs are available on [[https://github.com/ghi
 import pandas as pd
 from tabulate import tabulate
 df = pd.read_csv("../outputs/1_disag/out_disag_valid_obs_dataset.csv")
-var_names = ["dataset", "$n_p$", r"$n_{\text{cons}}$", "% removed"]
+df["dataset"] = df["dataset"].replace({"for2004": "2004", "for2008": "2008", "for2021": "2021", "for2021_fnf": "2021 (F/NF)"})
+var_names = ["Dataset", "$n_p$", r"$n_{\text{cons}}$", "% removed"]
 tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", showindex=False)
 header = (f"#+CAPTION: {cap}\n"
           "#+ATTR_LATEX: :booktabs t :font \\small\n")
@@ -372,18 +443,18 @@ header + tbl
 #+RESULTS: tab:valid-obs
 #+CAPTION: *Valid observations per date.* Pixels classified as "not interpretable" could not be assessed and were excluded from the consensus reference datasets. They represent a small proportion of the data ($\leq$ 5.5% across datasets). For the analysis of forest cover change, which combined two dates for 2004--2008 and 2008--2021, we retained 8737 and 7327 pixel pairs respectively. $n_p$ is the number of initially sampled pixels for each date, $n_{\text{cons}}$ is the number of retained pixels in the consensus dataset at each date.@@latex:\label{tab:valid-obs}@@\\
 #+ATTR_LATEX: :booktabs t :font \small
-| dataset     |   $n_p$ |   $n_{\text{cons}}$ |   % removed |
+| Dataset     |   $n_p$ |   $n_{\text{cons}}$ |   % removed |
 |-------------+---------+---------------------+-------------|
-| for2004     |    9000 |                8750 |         2.8 |
-| for2008     |   16650 |               16585 |         0.4 |
-| for2021     |    7650 |                7374 |         3.6 |
-| for2021_fnf |    9450 |                8929 |         5.5 |
+| 2004        |    9000 |                8750 |         2.8 |
+| 2008        |   16650 |               16585 |         0.4 |
+| 2021        |    7650 |                7374 |         3.6 |
+| 2021 (F/NF) |    9450 |                8929 |         5.5 |
 
 ** Table S2 leave one interpreter out                               :ignore:
 
 #+NAME: cap-loo
 #+begin_src org :results output org :exports none
-*Effect of removing each interpreter on Krippendorff's alpha.* Analysis based on the two datasets interpreted by three interpreters (=for2008= and =for2021_fnf=; 147 clusters, 1323 pixels). Interpreters are identified by their initials (A, O, S). $\Delta\alpha_{K}$ is the change in $\alpha_{K}$ (in percentage points) after removing the interpreter, relative to the $\alpha_{K}$ obtained with the three interpreters on the same pixels. A positive value indicates that the interpreter reduced the overall agreement. The 95% confidence interval (CI) of $\Delta\alpha_{K}$ was obtained by bootstrapping clusters of pixels (1,000 replicates).@@latex:\label{tab:loo}@@\\
+*Effect of removing each interpreter on Krippendorff's alpha.* Analysis based on the two datasets interpreted by three interpreters, 2008 and 2021 (F/NF) (147 clusters, 1323 pixels). Interpreters are identified by their initials (A, O, S). $\Delta\alpha_{K}$ is the change in $\alpha_{K}$ (in percentage points) after removing the interpreter, relative to the $\alpha_{K}$ obtained with the three interpreters on the same pixels. A positive value indicates that the interpreter reduced the overall agreement. The 95% confidence interval (CI) of $\Delta\alpha_{K}$ was obtained by bootstrapping clusters of pixels (1,000 replicates).@@latex:\label{tab:loo}@@\\
 #+end_src
 
 #+NAME: tab:loo
@@ -401,10 +472,75 @@ header + tbl
 #+END_src
 
 #+RESULTS: tab:loo
-#+CAPTION: *Effect of removing each interpreter on Krippendorff's alpha.* Analysis based on the two datasets interpreted by three interpreters (=for2008= and =for2021_fnf=; 147 clusters, 1323 pixels). Interpreters are identified by their initials (A, O, S). $\Delta\alpha_{K}$ is the change in $\alpha_{K}$ (in percentage points) after removing the interpreter, relative to the $\alpha_{K}$ obtained with the three interpreters on the same pixels. A positive value indicates that the interpreter reduced the overall agreement. The 95% confidence interval (CI) of $\Delta\alpha_{K}$ was obtained by bootstrapping clusters of pixels (1,000 replicates).@@latex:\label{tab:loo}@@\\
+#+CAPTION: *Effect of removing each interpreter on Krippendorff's alpha.* Analysis based on the two datasets interpreted by three interpreters, 2008 and 2021 (F/NF) (147 clusters, 1323 pixels). Interpreters are identified by their initials (A, O, S). $\Delta\alpha_{K}$ is the change in $\alpha_{K}$ (in percentage points) after removing the interpreter, relative to the $\alpha_{K}$ obtained with the three interpreters on the same pixels. A positive value indicates that the interpreter reduced the overall agreement. The 95% confidence interval (CI) of $\Delta\alpha_{K}$ was obtained by bootstrapping clusters of pixels (1,000 replicates).@@latex:\label{tab:loo}@@\\
 #+ATTR_LATEX: :booktabs t :font \small
 | Interpreter   |   $\Delta\alpha_{K}$ |   CI 2.5% |   CI 97.5% |
 |---------------+----------------------+-----------+------------|
 | S             |                  1.4 |      -3.0 |        6.3 |
 | A             |                 -2.6 |      -7.5 |        2.3 |
 | O             |                  0.9 |      -3.5 |        5.5 |
+
+** Table S3 latent class parameters                                 :ignore:
+
+#+NAME: cap-lc-params
+#+begin_src org :results output org :exports none
+*Parameters of the latent class model of interpreter errors.* For each date, $n_{\text{rep}}$ is the number of replicated pixels used for the estimation, $\pi$ is the proportion of true forest among these replicated pixels, $a$ the sensitivity and $b$ the specificity of an interpreter. For 2004 and 2021 (change datasets), classified by two interpreters only, the ratio $(1-a)/(1-b)$ was fixed to the value of the date with the same imagery (2008 and 2021 (F/NF), respectively). As the replicated pixels belong to a few tens of clusters only, $\pi$ is not an estimate of forest cover.@@latex:\label{tab:lc-params}@@\\
+#+end_src
+
+#+NAME: tab:lc-params
+#+BEGIN_src python :results value raw :exports results :var cap=cap-lc-params
+import pandas as pd
+from tabulate import tabulate
+df = pd.read_csv("../outputs/9_alt_ref/alt_ref_lc_params.csv")
+df["date"] = df["date"].replace({"for2004": "2004", "for2008": "2008", "for2021": "2021", "for2021_fnf": "2021 (F/NF)"})
+df["constrained"] = df["constrained"].map({True: "yes", False: "no"})
+var_names = ["Dataset", r"$n_{\text{rep}}$", r"$\pi$", "$a$", "$b$", "Constrained"]
+floatfmt = ["", ".0f", ".2f", ".2f", ".2f", ""]
+tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", floatfmt=floatfmt, showindex=False)
+header = (f"#+CAPTION: {cap}\n"
+          "#+ATTR_LATEX: :booktabs t :font \\small\n")
+header + tbl
+#+END_src
+
+#+RESULTS: tab:lc-params
+#+CAPTION: *Parameters of the latent class model of interpreter errors.* For each date, $n_{\text{rep}}$ is the number of replicated pixels used for the estimation, $\pi$ is the proportion of true forest among these replicated pixels, $a$ the sensitivity and $b$ the specificity of an interpreter. For 2004 and 2021 (change datasets), classified by two interpreters only, the ratio $(1-a)/(1-b)$ was fixed to the value of the date with the same imagery (2008 and 2021 (F/NF), respectively). As the replicated pixels belong to a few tens of clusters only, $\pi$ is not an estimate of forest cover.@@latex:\label{tab:lc-params}@@\\
+#+ATTR_LATEX: :booktabs t :font \small
+| Dataset     |   $n_{\text{rep}}$ |   $\pi$ |   $a$ |   $b$ | Constrained   |
+|-------------+--------------------+---------+-------+-------+---------------|
+| 2004        |                426 |    0.27 |  0.84 |  0.93 | yes           |
+| 2008        |                837 |    0.39 |  0.86 |  0.94 | no            |
+| 2021        |                362 |    0.33 |  0.94 |  0.82 | yes           |
+| 2021 (F/NF) |                426 |    0.61 |  0.95 |  0.86 | no            |
+
+** Table S4 ceiling as a function of k                              :ignore:
+
+#+NAME: cap-ceiling-k
+#+begin_src org :results output org :exports none
+*Ceiling of the user's accuracy as a function of the number of interpreters.* The ceiling is the expected UA of a map identical to a reference defined as the majority of $k$ interpreters, when evaluated against another independent panel of $k$ interpreters. Values were obtained with the latent class model of interpreter errors (Table [[tab:lc-params]]). For $k = 1$, values are identical to the ceiling of Table [[tab:change-ua]]. These values should be considered as upper bounds of the ceiling that can be reached in practice, as interpreters probably make correlated errors on the most difficult pixels.@@latex:\label{tab:ceiling-k}@@\\
+#+end_src
+
+#+NAME: tab:ceiling-k
+#+BEGIN_src python :results value raw :exports results :var cap=cap-ceiling-k
+import pandas as pd
+from tabulate import tabulate
+df = pd.read_csv("../outputs/9_alt_ref/alt_ref_ceiling_k.csv")
+var_names = ["$k$", "Loss\n2004--2008", "Loss\n2008--2021", "Gain\n2004--2008", "Gain\n2008--2021"]
+floatfmt = [".0f", ".2f", ".2f", ".2f", ".2f"]
+tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", floatfmt=floatfmt, showindex=False)
+header = (f"#+CAPTION: {cap}\n"
+          "#+ATTR_LATEX: :booktabs t :font \\small\n")
+header + tbl
+#+END_src
+
+#+RESULTS: tab:ceiling-k
+#+CAPTION: *Ceiling of the user's accuracy as a function of the number of interpreters.* The ceiling is the expected UA of a map identical to a reference defined as the majority of $k$ interpreters, when evaluated against another independent panel of $k$ interpreters. Values were obtained with the latent class model of interpreter errors (Table [[tab:lc-params]]). For $k = 1$, values are identical to the ceiling of Table [[tab:change-ua]]. These values should be considered as upper bounds of the ceiling that can be reached in practice, as interpreters probably make correlated errors on the most difficult pixels.@@latex:\label{tab:ceiling-k}@@\\
+#+ATTR_LATEX: :booktabs t :font \small
+|   $k$ |         Loss |         Loss |         Gain |         Gain |
+|       |   2004--2008 |   2008--2021 |   2004--2008 |   2008--2021 |
+|-------+--------------+--------------+--------------+--------------|
+|     1 |         0.60 |         0.61 |         0.69 |         0.63 |
+|     3 |         0.85 |         0.84 |         0.89 |         0.81 |
+|     5 |         0.94 |         0.93 |         0.96 |         0.90 |
+|     7 |         0.97 |         0.96 |         0.98 |         0.95 |
+|     9 |         0.99 |         0.98 |         0.99 |         0.97 |
+

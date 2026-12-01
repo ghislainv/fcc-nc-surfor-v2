@@ -1,10 +1,10 @@
 # Table Of Content
 # 1. Disagreement (disag)
 # 2. Best percentage for gfc (gfc_perc)
-# 3. Validation forest cover 2021 with photointerpretation (val_for2021_fnf)
+# 3. Validation forest cover 2004, 2008, 2021 and 2021 (F/NF) with photointerpretation (val_for)
 # 4. Validation forest cover 2015 with AMAP map (val_for2015)
-# 5. Validation forest cover 2004--2008--2021 with photointerpretation (val_for_2004_2008_2021)
-# 6. Validation forest cover change 2004--2008--2021 with photointerpretation (val_fcc_2004_2008_2021)
+# 5. (merged into section 3)
+# 6. Validation forest cover change 2004--2008--2021 (see alt_reference.R)
 # 7. Deriving 2015--2025 fcc map for NC (fcc_map)
 # 8. Forest fragmentation in 2025 (forest_frag_2025)
 
@@ -13,7 +13,6 @@ library(readr)
 library(glue)
 library(dplyr)
 library(here)
-library(caret)  # Confusion matrices
 library(ggplot2)
 library(sf)
 library(tidyr)
@@ -23,6 +22,55 @@ library(tibble)
 out_dir <- "outputs"
 dir.create(here(out_dir), showWarnings=FALSE)
 
+# Consensus reference dataset (formatting-data.R)
+df <- read_csv(here("data", "df_surfor_consensus.csv"), show_col_types=FALSE)
+
+#' @brief Accuracy indices of a forest / non-forest map.
+#'
+#' @param obs  character vector of reference classes ("Forest", "NonForest").
+#' @param pred character vector of predicted classes ("Forest", "NonForest").
+#'   Pixels with NA in `obs` or `pred` are discarded.
+#'
+#' @return one-row tibble with the confusion matrix counts (`n_ff`: pred F /
+#'   ref F, `n_fnf`: pred F / ref NF, `n_nff`: pred NF / ref F, `n_nfnf`:
+#'   pred NF / ref NF), the number of pixels (`n`), the overall accuracy
+#'   (`oa`), and the user's (`ua_*`) and producer's (`pa_*`) accuracies of
+#'   the forest (`f`) and non-forest (`nf`) classes.
+acc_fnf <- function(obs, pred) {
+  ok <- !is.na(obs) & !is.na(pred)
+  obs <- factor(obs[ok], levels=c("Forest", "NonForest"))
+  pred <- factor(pred[ok], levels=c("Forest", "NonForest"))
+  stopifnot(!anyNA(obs), !anyNA(pred))
+  cm <- table(pred, obs)  # rows: map, columns: reference
+  tibble(
+    n_ff=cm["Forest", "Forest"], n_fnf=cm["Forest", "NonForest"],
+    n_nff=cm["NonForest", "Forest"], n_nfnf=cm["NonForest", "NonForest"],
+    n=sum(cm),
+    oa=sum(diag(cm)) / sum(cm),
+    ua_f=cm["Forest", "Forest"] / sum(cm["Forest", ]),
+    pa_f=cm["Forest", "Forest"] / sum(cm[, "Forest"]),
+    ua_nf=cm["NonForest", "NonForest"] / sum(cm["NonForest", ]),
+    pa_nf=cm["NonForest", "NonForest"] / sum(cm[, "NonForest"]))
+}
+
+#' @brief Forest / non-forest predicted by GFC at the end of year y-1.
+#'
+#' Forest if tree cover in 2000 >= `perc` and no loss up to year y-1.
+gfc_fnf <- function(d, year, perc) {
+  lossmax <- c(`2004`=3, `2008`=7, `2021`=20)[[as.character(year)]]
+  ifelse((d$treecover2000 >= perc) & !(d$lossyear %in% 1:lossmax),
+         "Forest", "NonForest")
+}
+
+#' @brief Forest / non-forest predicted by TMF at the end of year y-1.
+#'
+#' Forest if TMF class (Dec of year y-1) is undisturbed (1), degraded (2) or
+#' regrowth (4).
+tmf_fnf <- function(d, year) {
+  dec <- c(`2004`="Dec2003", `2008`="Dec2007", `2021`="Dec2020")[[as.character(year)]]
+  ifelse(d[[dec]] %in% c(1, 2, 4), "Forest", "NonForest")
+}
+
 # ========================================================
 # 2. Best percentage of tree cover for GFC based on year 2021
 # ========================================================
@@ -30,31 +78,16 @@ dir.create(here(out_dir), showWarnings=FALSE)
 subdir <- "2_gfc_perc"
 dir.create(here(out_dir, subdir), showWarnings=FALSE)
 
-# Load data
-# NB: no change betwenn selobs and allobs for forest2021_fnf
-df <- read_csv(here("data", glue("df_surfor_selobs.csv")), show_col_types=FALSE)
-
-# Loop on tree cover
+# Overall accuracy of GFC against the 2021 forest/non-forest dataset
 perc <- seq(10, 90, by=5)
-mat_acc <- data.frame(perc, acc=NA)
-for (i in 1:length(perc)) {
-  for2021_pred_gfc <- ifelse((df$treecover2000 >= perc[i]) & !(df$lossyear %in% c(1:20)),
-                                "Forest", "NonForest")
-  df_cm <- data.frame(
-    obs=as.factor(df$for2021_fnf),
-    pred=as.factor(for2021_pred_gfc))
-  df_cm <- na.omit(df_cm)
-  conf_mat <- caret::confusionMatrix(
-    data=df_cm$pred,
-    reference=df_cm$obs)
-  mat_acc$acc[i] <- conf_mat$overall["Accuracy"] 
-}
+mat_acc <- tibble(
+  perc,
+  acc=sapply(perc, function(p) acc_fnf(df$for2021_fnf, gfc_fnf(df, 2021, p))$oa))
 
 # Save results
 mat_acc |> write_csv(here(out_dir, subdir, "gfc_perc_mat_accuracy.csv"))
 
 # Which perc
-gfc_acc <- mat_acc$acc[which.max(mat_acc$acc)]
 gfc_perc <- mat_acc$perc[which.max(mat_acc$acc)]
 
 # Plot
@@ -73,52 +106,36 @@ p <- mat_acc |>
   )
 ggsave(here(out_dir, subdir, "gfc_perc_plot_accuracy.pdf"))
 
-# ========================================================
-# 3. Validation forest cover 2021 with photointerpretation
-# ========================================================
+# ========================================================================
+# 3. Validation forest cover 2004, 2008, 2021 and 2021 (F/NF) with
+#    photointerpretation (val_for)
+# ========================================================================
 
-subdir <- "3_val_for2021_fnf"
+subdir <- "3_val_for"
 dir.create(here(out_dir, subdir), showWarnings=FALSE)
 
-# GFC65
-for2021_pred_gfc <- ifelse((df$treecover2000 >= gfc_perc) & !(df$lossyear %in% c(1:20)),
-                           "Forest", "NonForest")
-df_cm <- data.frame(
-  obs=as.factor(df$for2021_fnf),
-  pred=as.factor(for2021_pred_gfc))
-df_cm <- na.omit(df_cm)
-conf_mat <- caret::confusionMatrix(
-  data=df_cm$pred,
-  reference=df_cm$obs)
+# Reference datasets: for2004, for2008, for2021 (change datasets, stratified
+# sampling) and for2021_fnf (random sampling). The map year is the year of
+# the reference (forest at the end of year y-1).
+ref <- tribble(
+  ~dataset,      ~year,
+  "for2004",     2004,
+  "for2008",     2008,
+  "for2021",     2021,
+  "for2021_fnf", 2021)
 
-# Save results
-sink(here(out_dir, subdir, "val_for2021_fnf_conf_mat_gfc65.txt"))
-conf_mat
-sink()
+val_for <- bind_rows(lapply(seq_len(nrow(ref)), function(i) {
+  obs <- df[[ref$dataset[i]]]
+  y <- ref$year[i]
+  bind_rows(
+    acc_fnf(obs, gfc_fnf(df, y, gfc_perc)) |> mutate(map="gfc"),
+    acc_fnf(obs, tmf_fnf(df, y)) |> mutate(map="tmf")) |>
+    mutate(dataset=ref$dataset[i], .before=1)
+})) |>
+  relocate(map, .after=dataset) |>
+  mutate(across(c(oa, starts_with(c("ua_", "pa_"))), ~ round(.x, 3)))
 
-# TMF fnf 2021
-for2021_pred_tmf <- ifelse(df$Dec2020 %in% c(1, 2, 4), "Forest", "NonForest")
-df_cm <- data.frame(
-  obs=as.factor(df$for2021_fnf),
-  pred=as.factor(for2021_pred_tmf))
-df_cm <- na.omit(df_cm)
-conf_mat <- caret::confusionMatrix(
-  data=df_cm$pred,
-  reference=df_cm$obs)
-tmf_acc <- as.numeric(conf_mat$overall["Accuracy"])
-
-# Save results
-sink(here(out_dir, subdir, "val_for2021_fnf_conf_mat_tmf.txt"))
-conf_mat
-sink()
-
-# Comparison with GFC
-comp_gfc_tmf_fnf2021 <- data.frame(
-  source=c("GFC", "TMF"),
-  perc=c(gfc_perc, NA),
-  year=rep(2021, 2),
-  acc=sapply(c(gfc_acc, tmf_acc), round, digits=3)) |>
-  write_csv(here(out_dir, subdir, "val_for2021_fnf_comp_gfc_tmf.csv"))
+val_for |> write_csv(here(out_dir, subdir, "val_for_accuracy.csv"))
 
 # ===========================================================
 # 4. Validation forest cover 2015 with AMAP map (val_for2015)
@@ -127,217 +144,15 @@ comp_gfc_tmf_fnf2021 <- data.frame(
 # See python script val_for2015.py
 
 # ====================================================================
-# 5. Validation forest cover 2004--2008--2021 with photointerpretation
-#    (val_for_2004_2008_2021)
+# 5. (merged into section 3)
 # ====================================================================
-
-subdir <- "5_val_for_2004_2008_2021"
-dir.create(here(out_dir, subdir), showWarnings=FALSE)
-
-val_for_fcc <- function(obs_suffix = "allobs") {
-
-  # Load data
-  suffix <- obs_suffix
-  df <- read_csv(here("data", glue("df_surfor_{suffix}.csv")), show_col_types=FALSE)
-
-  # Predicted forest from GFC (considering tree cover >= 65%)
-  df_cm <- df |>
-    # 3 for forest at end of year 2003
-    mutate(for2004_pred_gfc_65=ifelse((treecover2000 >= 65) & !(lossyear %in% c(1:3)), "Forest", "NonForest")) |>
-    # 7 for forest at end of year 2007
-    mutate(for2008_pred_gfc_65=ifelse((treecover2000 >= 65) & !(lossyear %in% c(1:7)), "Forest", "NonForest")) |>
-    # 20 for forest at end of year 2020
-    mutate(for2021_pred_gfc_65=ifelse((treecover2000 >= 65) & !(lossyear %in% c(1:20)), "Forest", "NonForest"))
-
-  # Predicted forest from TMF
-  df_cm <- df_cm |>
-    mutate(for2004_pred_tmf=ifelse(Dec2003 %in% c(1, 2, 4), "Forest", "NonForest")) |>
-    mutate(for2008_pred_tmf=ifelse(Dec2007 %in% c(1, 2, 4), "Forest", "NonForest")) |>
-    mutate(for2021_pred_tmf=ifelse(Dec2020 %in% c(1, 2, 4), "Forest", "NonForest"))
-
-  # Variables
-  years <- c(2004, 2008, 2021)
-  nyears <- length(years)
-  maps <- c("gfc_65", "tmf")
-  nmaps <- length(maps)
-
-  # Data-frame to store results
-  df_res <- data.frame(
-    years=rep(years, nmaps),
-    maps=rep(maps, each=nyears),
-    ff=NA, fnf=NA, nff=NA, nfnf=NA, n_f=NA, n_nf=NA,
-    oa=NA, sen=NA, spe=NA, kappa=NA)
-
-  # Loops
-  for (i in 1:nmaps) {
-    for (j in 1:nyears) {  
-      cmat <- df_cm |>
-        mutate(obs=as.factor(.data[[paste0("for", years[j])]])) |>
-        mutate(pred=as.factor(.data[[paste0("for", years[j], "_pred_", maps[i])]])) |>
-        select(obs, pred) |>
-        na.omit()
-      conf_mat <- caret::confusionMatrix(
-        data=cmat$pred,
-        reference=cmat$obs)
-      w <- which(df_res$years==years[j] & df_res$maps==maps[i])
-      df_res$oa[w] <- conf_mat$overall["Accuracy"]
-      df_res$kappa[w] <- conf_mat$overall["Kappa"]
-      df_res$sen[w] <- conf_mat$byClass["Sensitivity"]
-      df_res$spe[w] <- conf_mat$byClass["Specificity"]
-      df_res$ff[w] <- conf_mat$table[1, 1]
-      df_res$fnf[w] <- conf_mat$table[2, 1]
-      df_res$nff[w] <- conf_mat$table[1, 2]
-      df_res$nfnf[w] <- conf_mat$table[2, 2]
-    }
-  }
-
-  # Save
-  df_res <- df_res |>
-    mutate(n_f = ff + fnf, n_nf = nfnf + nff) |>
-    mutate(across(c(oa, sen, spe, kappa), ~ round(.x, 3))) |>
-    arrange(years) |>
-    write_csv(here(out_dir, subdir, glue("val_for_2004_2008_2021_{suffix}.csv")))
-
-  # Much lower OA for forest/non-forest classification (~0.70). Much of the forest is classified as non-forest by the two products.
-
-}
-
-# Loop on datasets
-obs_suffix <- c("selobs", "allobs")
-n_suffix <- length(obs_suffix)
-for (i in 1:n_suffix) {
- val_for_fcc(obs_suffix[i]) 
-}
 
 # ===========================================================================
 # 6. Validation forest cover change 2004--2008--2021 with photointerpretation
-#    (val_fcc_2004_2008_2021)
 # ===========================================================================
 
-subdir <- "6_val_fcc_2004_2008_2021"
-dir.create(here(out_dir, subdir), showWarnings=FALSE)
-
-val_fcc <- function(obs_suffix = "allobs") {
-
-  # Load data
-  suffix <- obs_suffix
-  df <- read_csv(here("data", glue("df_surfor_{suffix}.csv")), show_col_types=FALSE)
-
-  # Predicted forest from GFC (considering tree cover >= 65%)
-  df_cm <- df |>
-    # 3 for forest at end of year 2003
-    mutate(for2004_pred_gfc_65=ifelse((treecover2000 >= 65) & !(lossyear %in% c(1:3)), "Forest", "NonForest")) |>
-    # 7 for forest at end of year 2007
-    mutate(for2008_pred_gfc_65=ifelse((treecover2000 >= 65) & !(lossyear %in% c(1:7)), "Forest", "NonForest")) |>
-    # with gain
-    mutate(for2008_pred_gfc_65_g=ifelse((treecover2000 >= 65) & !(lossyear %in% c(1:7)) | (gain %in% 1), "Forest", "NonForest")) |>
-    # 20 for forest at end of year 2020
-    mutate(for2021_pred_gfc_65=ifelse((treecover2000 >= 65) & !(lossyear %in% c(1:20)), "Forest", "NonForest"))
-
-  # Predicted forest from TMF
-  df_cm <- df_cm |>
-    mutate(for2004_pred_tmf=ifelse(Dec2003 %in% c(1, 2, 4), "Forest", "NonForest")) |>
-    mutate(for2008_pred_tmf=ifelse(Dec2007 %in% c(1, 2, 4), "Forest", "NonForest")) |>
-    mutate(for2021_pred_tmf=ifelse(Dec2020 %in% c(1, 2, 4), "Forest", "NonForest"))
-
-  # Predicted change from GFC (considering tree cover >= 65%)
-  df_fcc <- df_cm |>
-    # p1
-    mutate(fcc_p1_gfc_65=ifelse(for2004_pred_gfc_65=="Forest" &
-                                  for2008_pred_gfc_65_g=="Forest", "stableF", NA)) |>
-    mutate(fcc_p1_gfc_65=ifelse(for2004_pred_gfc_65=="Forest" &
-                                  for2008_pred_gfc_65_g=="NonForest", "loss", fcc_p1_gfc_65)) |>
-    mutate(fcc_p1_gfc_65=ifelse(for2004_pred_gfc_65=="NonForest" &
-                                  for2008_pred_gfc_65_g=="Forest", "gain", fcc_p1_gfc_65)) |>
-    mutate(fcc_p1_gfc_65=ifelse(for2004_pred_gfc_65=="NonForest" &
-                                  for2008_pred_gfc_65_g=="NonForest", "stableNF", fcc_p1_gfc_65)) |>
-    # p2
-    mutate(fcc_p2_gfc_65=ifelse(for2008_pred_gfc_65=="Forest" &
-                                  for2021_pred_gfc_65=="Forest", "stableF", NA)) |>
-    mutate(fcc_p2_gfc_65=ifelse(for2008_pred_gfc_65=="Forest" &
-                                  for2021_pred_gfc_65=="NonForest", "loss", fcc_p2_gfc_65)) |>
-    mutate(fcc_p2_gfc_65=ifelse(for2008_pred_gfc_65=="NonForest" &
-                                  for2021_pred_gfc_65=="Forest", "gain", fcc_p2_gfc_65)) |>
-    mutate(fcc_p2_gfc_65=ifelse(for2008_pred_gfc_65=="NonForest" &
-                                  for2021_pred_gfc_65=="NonForest", "stableNF", fcc_p2_gfc_65))
-
-  # Predicted change from TMF
-  df_fcc <- df_fcc |>
-    # p1
-    mutate(fcc_p1_tmf=ifelse(for2004_pred_tmf=="Forest" &
-                               for2008_pred_tmf=="Forest", "stableF", NA)) |>
-    mutate(fcc_p1_tmf=ifelse(for2004_pred_tmf=="Forest" &
-                               for2008_pred_tmf=="NonForest", "loss", fcc_p1_tmf)) |>
-    mutate(fcc_p1_tmf=ifelse(for2004_pred_tmf=="NonForest" &
-                               for2008_pred_tmf=="Forest", "gain", fcc_p1_tmf)) |>
-    mutate(fcc_p1_tmf=ifelse(for2004_pred_tmf=="NonForest" &
-                               for2008_pred_tmf=="NonForest", "stableNF", fcc_p1_tmf)) |>
-    # p2
-    mutate(fcc_p2_tmf=ifelse(for2008_pred_tmf=="Forest" &
-                               for2021_pred_tmf=="Forest", "stableF", NA)) |>
-    mutate(fcc_p2_tmf=ifelse(for2008_pred_tmf=="Forest" &
-                               for2021_pred_tmf=="NonForest", "loss", fcc_p2_tmf)) |>
-    mutate(fcc_p2_tmf=ifelse(for2008_pred_tmf=="NonForest" &
-                               for2021_pred_tmf=="Forest", "gain", fcc_p2_tmf)) |>
-    mutate(fcc_p2_tmf=ifelse(for2008_pred_tmf=="NonForest" &
-                               for2021_pred_tmf=="NonForest", "stableNF", fcc_p2_tmf))
-
-  # Variables
-  periods <- c("p1", "p2")
-  n_periods <- length(periods)
-  maps <- c("gfc_65", "tmf")
-  n_maps <- length(maps)
-  fcc_classes <- c("gain", "loss", "stableF", "stableNF")
-
-  # Data-frame to store results
-  df_freq <- data.frame()
-  df_acc <- data.frame(
-    periods=rep(periods, n_maps),
-    maps=rep(maps, each=n_periods),
-    sen_gain=NA, spe_gain=NA,
-    sen_loss=NA, spe_loss=NA)
-
-  # Loops
-  for (i in 1:n_maps) {
-    for (j in 1:n_periods) {
-      # Confusion matrix
-      cmat <- df_fcc |>
-        mutate(obs=factor(.data[[paste0("fcc_", periods[j])]], levels=fcc_classes)) |>
-        mutate(pred=factor(.data[[paste0("fcc_", periods[j], "_", maps[i])]],
-                           levels=fcc_classes)) |>
-        select(obs, pred) |>
-        na.omit()
-      conf_mat <- caret::confusionMatrix(
-        data=cmat$pred,
-        reference=cmat$obs)
-      # Frequencies
-      tab <- data.frame(as.matrix(conf_mat))
-      tab$map <- maps[i]
-      tab$period <- periods[j]
-      df_freq <- df_freq |> bind_rows(tab)
-      # Accuracy indices
-      w <- which(df_acc$periods==periods[j] & df_acc$maps==maps[i])
-      df_acc$sen_gain[w] <- conf_mat$byClass["Class: gain", "Sensitivity"]
-      df_acc$spe_gain[w] <- conf_mat$byClass["Class: gain", "Specificity"]
-      df_acc$sen_loss[w] <- conf_mat$byClass["Class: loss", "Sensitivity"]
-      df_acc$spe_loss[w] <- conf_mat$byClass["Class: loss", "Specificity"]
-    }
-  }
-
-  # Save
-  df_freq |> write.csv(here(out_dir, subdir, glue("val_fcc_conf_mat_{suffix}.csv")), row.names=TRUE)
-  df_acc <- df_acc |>
-    mutate(across(c("sen_gain", "spe_gain", "sen_loss", "spe_loss"), ~ round(.x, 3))) |>
-    write_csv(here(out_dir, subdir, glue("val_fcc_accurracy_{suffix}.csv")))
-
-}
-
-# Loop on datasets
-obs_suffix <- c("selobs", "allobs")
-n_suffix <- length(obs_suffix)
-for (i in 1:n_suffix) {
- val_fcc(obs_suffix[i]) 
-}
+# See R script alt_reference.R (UA, PA and composition of pixels mapped as
+# loss or gain, and effect of interpreter variability)
 
 # =====================================================
 # 7. Deriving 2015--2025 fcc map for NC (fcc_map)
