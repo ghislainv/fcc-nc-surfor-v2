@@ -224,7 +224,7 @@ When one interpreter had classified a pixel as forest, the probability that anot
 
 The forest area in New Caledonia decreased from 871,723 ha in 2005 to 858,703 ha in 2015 and 848,834 ha in 2025 (Table [[tab:fcc]]). Forest thus covered 46.9%, 46.2% and 45.7% of the land area of New Caledonia (18,576 km^{2}) in 2005, 2015 and 2025, respectively. The two forest cover change maps gave the same forest area in 2015 (858,703 ha for the 2005--2015 map and 858,702 ha for the 2015--2025 map). Over the twenty years, the forest lost 22,889 ha, i.e. 2.6% of its area in 2005, which corresponds to a net loss of 1,144 ha.yr^{-1} and an annual rate of net change of -0.13%.yr^{-1}.
 
-Gross forest loss amounted to 30,409 ha over 2005--2025, i.e. 1,520 ha.yr^{-1} (annual deforestation rate of 0.18%.yr^{-1}). It increased by 13% between the two periods, from 14,266 ha (1,427 ha.yr^{-1}, 0.16%.yr^{-1}) for 2005--2015 to 16,143 ha (1,614 ha.yr^{-1}, 0.19%.yr^{-1}) for 2015--2025. Nearly all the loss concerned forest pixels (16,006 ha for 2015--2025), the deforestation of old regrowth being marginal (137 ha). The spatial distribution of forest cover change for 2015--2025 is shown in Fig. [[fig:fcc-2015-2025]].
+Gross forest loss amounted to 30,409 ha over 2005--2025, i.e. 1,520 ha.yr^{-1} (annual deforestation rate of 0.18%.yr^{-1}). It increased by 13% between the two periods, from 14,266 ha (1,427 ha.yr^{-1}, 0.16%.yr^{-1}) for 2005--2015 to 16,143 ha (1,614 ha.yr^{-1}, 0.19%.yr^{-1}) for 2015--2025. Nearly all the loss concerned forest pixels (16,006 ha for 2015--2025), the deforestation of old regrowth being marginal (137 ha). The spatial distribution of forest cover change is shown in Fig. [[fig:fcc-2015-2025]] for 2015--2025 and in Fig. [[fig:fcc-2005-2015]] for 2005--2015 (Tables [[tab:fcc-classes]] and [[tab:fcc-classes-2005]] give the area of each class of the two maps).
 
 Gross forest gain through old regrowth was much lower than gross loss. It increased from 1,246 ha (125 ha.yr^{-1}) for 2005--2015 to 6,275 ha (628 ha.yr^{-1}) for 2015--2025, and compensated 9% and 39% of the gross loss for the two periods, respectively (25% over 2005--2025). As a consequence, the net forest loss decreased between the two periods, from 13,020 ha (-0.15%.yr^{-1}) for 2005--2015 to 9,868 ha (-0.12%.yr^{-1}) for 2015--2025, despite the increase in gross loss. Old afforestation, excluded from the forest cover, covered 16,854 ha in 2015 and 53,999 ha in 2025.
 
@@ -481,6 +481,9 @@ During the preparation of this work, the authors used Claude Code 2.1.334 to imp
 #+LATEX: \renewcommand{\thetable}{S\arabic{table}}
 #+LATEX: \renewcommand{\theHtable}{S\arabic{table}}
 #+LATEX: \setcounter{table}{0}
+#+LATEX: \renewcommand{\thefigure}{S\arabic{figure}}
+#+LATEX: \renewcommand{\theHfigure}{S\arabic{figure}}
+#+LATEX: \setcounter{figure}{0}
 
 ** Number of interpreters required to raise the ceiling of the user's accuracy
 :PROPERTIES:
@@ -496,6 +499,16 @@ The parameters $\pi$, $a$ and $b$ were estimated by maximum likelihood from the 
 We then considered a reference defined as the majority of $k$ interpreters ($k$ odd). Its sensitivity is $A_k = P(X > k/2)$ with $X \sim \mathcal{B}(k, a)$, and its specificity $B_k$ is obtained in the same way from $b$. The probability that a second panel of $k$ interpreters classifies a pixel as forest when a first panel did is $[\pi A_k^2 + (1-\pi)(1-B_k)^2] / [\pi A_k + (1-\pi)(1-B_k)]$, and similarly for non-forest. As in the main analysis, interpretations at the two dates of a period were assumed independent, so that the ceiling for loss is the product of the probability of agreement on forest at the first date and of the probability of agreement on non-forest at the second date (and conversely for gain). For $k = 1$, the model reproduces exactly the probabilities $p$ estimated from the pairs of interpreters, and the ceiling obtained in the main analysis.
 
 The estimated parameters are given in Table [[tab:lc-params]], and the ceiling as a function of $k$ in Table [[tab:ceiling-k]]. A majority of 3, 5 and 7 interpreters would be needed to reach a ceiling of 0.80, 0.90 and 0.95 for the loss class, for both periods. These values rely on strong assumptions. First, errors are assumed independent given the true class, whereas interpreters probably make correlated errors on the most difficult pixels. Second, the independence between dates is probably optimistic, because a loss is rare and a pixel labelled as loss is therefore more often an interpretation error than suggested by the marginal probabilities. Third, the model is just identified and its fit cannot be tested, and the parameters for 2004 and 2021 rely on a borrowed constraint. The numbers of interpreters given here should therefore be considered as minima.
+
+** Figure S1 forest cover change map 2005--2015                      :ignore:
+
+#+LATEX: \clearpage
+#+NAME: fig:fcc-2005-2015
+#+CAPTION: *Map of forest cover change for 2005--2015.* The map was derived from the TMF annual product (see section [[#sec:fcc-2005-2025]]) and is displayed as in Fig. [[fig:fcc-2015-2025]]. Old regrowth corresponds to at least ten consecutive years of regrowth. Only the four main classes, visible on the insets, are shown in the legend: the definition and the area of all the classes of the map are given in Table [[tab:fcc-classes-2005]]. For readability, the main map is displayed at 150 m resolution: a 150 m cell is shown as forest loss (or gain) if at least 25% of its 30 m pixels are loss (or gain), and in the majority class otherwise. The insets A and B show, at the original 30 m resolution, the two 20 × 20 km areas with the highest forest loss over 2005--2015 (black squares on the main map), in the north-west (A) and in the south (B).
+#+ATTR_LATEX: :width \linewidth :placement [H]
+[[file:figures/fcc_tmf_2005_2015.png]]
+
+#+LATEX: \clearpage
 
 ** Table S1 retained pixels per date                                :ignore:
 
@@ -673,3 +686,55 @@ header + tbl
 |       7 | stable old afforestation                              | Old afforestation in 2015 and 2025                                            |       16849 |  0.90 |
 |       8 | old afforestation $\rightarrow$ deforested            | Old afforestation in 2015 and non-forest in 2025                              |           5 |  0.00 |
 |       9 | non-forest $\rightarrow$ old afforestation            | Non-forest in 2015 and old afforestation in 2025                              |       37150 |  1.97 |
+
+** Table S6 classes of the forest cover change map 2005--2015         :ignore:
+
+#+NAME: cap-fcc-classes-2005
+#+begin_src org :results output org :exports none
+*Classes of the 2005--2015 forest cover change map and their area.* The map was derived from the TMF annual product (bands Dec2004 and Dec2014, see section [[#sec:fcc-2005-2025]]). Classes are defined as in Table [[tab:fcc-classes]], with 2005 and 2015 as start and end dates. Old regrowth and old afforestation are distinguished according to whether the pixel was classified as undisturbed forest at least once before 2005. Forest cover in 2005 includes classes 1, 2, 4, 5 and 6, and forest cover in 2015 includes classes 1, 3, 4 and 5. Forest loss includes classes 2, 4 and 6, and forest gain classes 3 and 4. Old afforestation (classes 7, 8 and 9) is not considered as forest. Areas (in hectares) were computed at 30 m resolution in the UTM 58S projection, and percentages are relative to the total area of the classes (18,820 km^{2}).@@latex:\label{tab:fcc-classes-2005}@@\\
+#+end_src
+
+#+NAME: tab:fcc-classes-2005
+#+BEGIN_src python :results value raw :exports results :var cap=cap-fcc-classes-2005
+import pandas as pd
+from tabulate import tabulate
+df = pd.read_csv("../outputs/7_fcc_map_2015_2025/out_tmf_10yr_2005_2015/fcc_map_areas_land.csv")
+desc = {
+    0: "Non-forest in 2005 and 2015 (including regrowth of less than ten years)",
+    1: "Forest in 2005 and 2015",
+    2: "Forest in 2005 and non-forest in 2015 (forest loss)",
+    3: "Non-forest in 2005 and old regrowth in 2015 (forest gain)",
+    4: "Forest in 2005 and old regrowth in 2015 (forest loss followed by forest gain)",
+    5: "Old regrowth in 2005 and 2015",
+    6: "Old regrowth in 2005 and non-forest in 2015 (forest loss)",
+    7: "Old afforestation in 2005 and 2015",
+    8: "Old afforestation in 2005 and non-forest in 2015",
+    9: "Non-forest in 2005 and old afforestation in 2015",
+}
+df["label"] = df["label"].str.replace("→", "$\\rightarrow$", regex=False)
+df["description"] = df["category"].map(desc)
+df["perc"] = 100 * df["area_ha"] / df["area_ha"].sum()
+df = df[["category", "label", "description", "area_ha", "perc"]]
+var_names = ["Class", "Label", "Description", "Area (ha)", "%"]
+floatfmt = [".0f", "", "", ".0f", ".2f"]
+tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", floatfmt=floatfmt, showindex=False)
+header = (f"#+CAPTION: {cap}\n"
+          "#+ATTR_LATEX: :booktabs t :font \\small :align r>{\\raggedright\\arraybackslash}p{4.4cm}>{\\raggedright\\arraybackslash}p{6cm}rr\n")
+header + tbl
+#+END_src
+
+#+RESULTS: tab:fcc-classes-2005
+#+CAPTION: *Classes of the 2005--2015 forest cover change map and their area.* The map was derived from the TMF annual product (bands Dec2004 and Dec2014, see section [[#sec:fcc-2005-2025]]). Classes are defined as in Table [[tab:fcc-classes]], with 2005 and 2015 as start and end dates. Old regrowth and old afforestation are distinguished according to whether the pixel was classified as undisturbed forest at least once before 2005. Forest cover in 2005 includes classes 1, 2, 4, 5 and 6, and forest cover in 2015 includes classes 1, 3, 4 and 5. Forest loss includes classes 2, 4 and 6, and forest gain classes 3 and 4. Old afforestation (classes 7, 8 and 9) is not considered as forest. Areas (in hectares) were computed at 30 m resolution in the UTM 58S projection, and percentages are relative to the total area of the classes (18,820 km^{2}).@@latex:\label{tab:fcc-classes-2005}@@\\
+#+ATTR_LATEX: :booktabs t :font \small :align r>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6cm}rr
+|   Class | Label                                                 | Description                                                                   |   Area (ha) |     % |
+|---------+-------------------------------------------------------+-------------------------------------------------------------------------------+-------------+-------|
+|       0 | stable non-forest                                     | Non-forest in 2005 and 2015 (including regrowth of less than ten years)       |      992219 | 52.72 |
+|       1 | stable forest                                         | Forest in 2005 and 2015                                                       |      857457 | 45.56 |
+|       2 | forest $\rightarrow$ deforested                       | Forest in 2005 and non-forest in 2015 (forest loss)                           |       14266 |  0.76 |
+|       3 | non-forest $\rightarrow$ old regrowth                 | Non-forest in 2005 and old regrowth in 2015 (forest gain)                     |        1246 |  0.07 |
+|       4 | forest $\rightarrow$ old regrowth (via deforestation) | Forest in 2005 and old regrowth in 2015 (forest loss followed by forest gain) |           0 |  0.00 |
+|       5 | stable old regrowth                                   | Old regrowth in 2005 and 2015                                                 |           0 |  0.00 |
+|       6 | old regrowth $\rightarrow$ deforested                 | Old regrowth in 2005 and non-forest in 2015 (forest loss)                     |           0 |  0.00 |
+|       7 | stable old afforestation                              | Old afforestation in 2005 and 2015                                            |        5217 |  0.28 |
+|       8 | old afforestation $\rightarrow$ deforested            | Old afforestation in 2005 and non-forest in 2015                              |           0 |  0.00 |
+|       9 | non-forest $\rightarrow$ old afforestation            | Non-forest in 2005 and old afforestation in 2015                              |       11637 |  0.62 |

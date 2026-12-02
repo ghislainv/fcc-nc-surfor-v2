@@ -1,7 +1,7 @@
 """Map of forest cover change (TMF) for the article.
 
 Main map of New Caledonia (UTM 58S) with the legend inside the frame,
-latitude/longitude ticks in the margins, and two insets at 30 m
+latitude/longitude ticks in the margins, and three insets at 30 m
 resolution on areas with deforestation.
 """
 
@@ -21,19 +21,34 @@ proj_dir = Path.cwd().parent
 fcc_dir = proj_dir / "outputs" / "7_fcc_map_2015_2025"
 borders_file = proj_dir / "gisdata" / "ncl_borders" / "borders_NCL.gpkg"
 
-# Zooms on areas with deforestation (20 x 20 km, UTM 58S), with the
-# position of the inset on the main map (lower left corner, size)
-# and position of the label of the square (upper right or lower left).
-# Zone A: area with the highest deforestation in 2015--2025 (east coast).
-# Zone B: second area with the highest deforestation (south-east of A).
-# Zone C: third area with the highest deforestation (near La Tontouta).
+# Zooms on areas with deforestation (20 x 20 km, UTM 58S), for each
+# period, with the position of the inset on the main map (lower left
+# corner, size) and the corner of the square where its label is placed
+# ("ur", "ul", "lr", "ll" for upper/lower right/left), over the sea.
+# Zones are the three 20 x 20 km windows with the highest forest loss
+# over the period (1 km step).
+INSETS = {"top_center": (495000, 7728000, 110000),
+          "top_right": (715000, 7728000, 110000),
+          "left": (352000, 7545000, 110000)}
 ZOOMS = {
-    "A": {"box": (573000, 593000, 7622000, 7642000),
-          "inset": (495000, 7728000, 110000), "label": "ur"},
-    "B": {"box": (613000, 633000, 7592000, 7612000),
-          "inset": (715000, 7728000, 110000), "label": "ur"},
-    "C": {"box": (622000, 642000, 7550000, 7570000),
-          "inset": (352000, 7545000, 110000), "label": "ll"},
+    "2015_2025": {
+        # A: highest loss (east coast), B: second (south-east of A),
+        # C: third (near La Tontouta, shifted 5 km west to center the
+        # main hotspot).
+        "A": {"box": (573000, 593000, 7622000, 7642000),
+              "inset": INSETS["top_center"], "label": "ur"},
+        "B": {"box": (613000, 633000, 7592000, 7612000),
+              "inset": INSETS["top_right"], "label": "ur"},
+        "C": {"box": (622000, 642000, 7550000, 7570000),
+              "inset": INSETS["left"], "label": "ll"},
+    },
+    "2005_2015": {
+        # A: highest loss (north-west), B: second (south).
+        "A": {"box": (441000, 461000, 7723000, 7743000),
+              "inset": INSETS["top_center"], "label": "ur"},
+        "B": {"box": (647000, 667000, 7540000, 7560000),
+              "inset": INSETS["top_right"], "label": "ll"},
+    },
 }
 
 # Aggregation factor for the main map (30 m x 5 = 150 m)
@@ -165,7 +180,7 @@ def plot_fcc(period, ofile):
     add_latlon_ticks(ax, crs)
 
     # Zooms
-    for name, z in ZOOMS.items():
+    for name, z in ZOOMS[period].items():
         xmin, xmax, ymin, ymax = z["box"]
         x0, y0, size = z["inset"]
         # Rectangle and label on the main map
@@ -174,10 +189,11 @@ def plot_fcc(period, ofile):
             linewidth=1.2, edgecolor="black", facecolor="none"))
         # Label at the upper right ("ur") or lower left ("ll") corner,
         # outside the square, so that it is over the sea
-        if z["label"] == "ur":
-            xt, yt, ha, va = xmax + 2000, ymax + 2000, "left", "bottom"
-        else:
-            xt, yt, ha, va = xmin - 2000, ymin - 2000, "right", "top"
+        right, upper = z["label"][1] == "r", z["label"][0] == "u"
+        xt = xmax + 2000 if right else xmin - 2000
+        yt = ymax + 2000 if upper else ymin - 2000
+        ha = "left" if right else "right"
+        va = "bottom" if upper else "top"
         ax.text(xt, yt, name, ha=ha, va=va,
                 fontsize=FS_ZOOM, fontweight="bold")
         # Inset at 30 m
