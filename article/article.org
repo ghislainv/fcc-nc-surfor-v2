@@ -167,15 +167,26 @@ We first estimated, for each date, the probability $p$ that another interpreter 
 
 We then applied these probabilities to all the pixels of the consensus change reference datasets (8,737 pixels for 2004--2008 and 7,327 for 2008--2021), according to their consensus class at each date. Assuming independence between the two dates, another interpreter chosen at random classifies a pixel as loss with probability $p_1 (1 - p_2)$ and as gain with probability $(1 - p_1) p_2$, where $p_1$ and $p_2$ are the probabilities at the first and second dates. The expected UA of a map for a class (loss or gain) is the mean of this probability over the pixels mapped in this class, so no simulation was needed. We first computed this expected UA for a hypothetical map identical to the consensus, i.e. a map that would be perfect if the consensus were the truth. Even such a map would not reach a UA of 1 against another interpreter, because interpreters disagree. Its expected UA therefore approximates the upper bound of the UA that a map can be expected to reach given interpreter variability (hereafter the ceiling). It was computed on the pixels classified as loss or gain in the consensus (1,050 and 1,104 pixels for 2004--2008, and 1,127 and 696 for 2008--2021). We computed the same expected UA for the GFC and TMF maps (hereafter UA alt.), on the pixels mapped as loss or gain by each product. Because both quantities are evaluated against the same reference (another interpreter chosen at random), we can compare UA alt. to the ceiling.
 
-** Comparison with the 2015 forest cover map derived from aerial photographs
+** Comparison with the 2015 AMAP forest cover map derived from photo-interpretation
 
-We compared the GFC and TMF forest cover maps for the year 2015 with the forest map of New Caledonia produced by [cite/t:@Birnbaum2024]. This map was obtained by manual digitization, at the 1:3,000 scale, of a mosaic of aerial photographs and very high resolution satellite images (Pléiades, QuickBird and Sentinel-2) acquired between 2009 and 2021, with a maximum spatial resolution of 0.5 m. It covers the North and South Provinces (the Loyalty Islands are not included) and uses a forest definition similar to ours: vegetation higher than 5 m, with a continuous canopy, covering at least 0.5 ha. Given the dates of the images, we considered this map as representative of the forest cover around 2015. Unlike the photo-interpretation datasets, this map provides a wall-to-wall reference, which allows comparing forest areas and the spatial distribution of the differences between maps.
+We compared the GFC and TMF forest cover maps for the year 2015 with the forest map of New Caledonia produced by the AMAP research unit in New Caledonia [cite/t:@Birnbaum2024]. This map was obtained by manual digitization, at the 1:3,000 scale, of a mosaic of aerial photographs and very high resolution satellite images (Pléiades, QuickBird and Sentinel-2) acquired between 2009 and 2021, with a maximum spatial resolution of 0.5 m. It covers the North and South Provinces (the Loyalty Islands are not included) and uses a forest definition similar to ours: vegetation higher than 5 m, with a continuous canopy, covering at least 0.5 ha. Given the dates of the images, we considered this map as representative of the forest cover around 2015. Unlike the photo-interpretation datasets, this map provides a wall-to-wall reference, which allows comparing forest areas and the spatial distribution of the differences between maps.
 
-We rasterized the forest polygons on a 30 m grid in the UTM 58S projection (EPSG:32758), considering as forest all the pixels touched by a polygon, and restricted the analysis to the land pixels of the North and South Provinces. We derived the 2015 forest cover map from GFC using the optimal tree cover threshold $\theta^{\star} = 65$ % for the year 2020 and removing the pixels with tree cover loss in 2001--2014. For TMF, we considered as forest in 2015 the pixels that were forest in 2005 and remained forest until 2015 (stable forest), forest regrowth being excluded. These two maps were obtained with the geefcc Python package, which uses Google Earth Engine [cite:@Gorelick2017], and were reprojected on the same 30 m grid. For each product, we computed the forest area and the confusion matrix (in hectares) using the forest map of [cite/t:@Birnbaum2024] as reference. We derived the overall accuracy (OA), and the user's (UA) and producer's (PA) accuracies of the classes "forest" and "non-forest". We also computed the OA between the GFC and TMF maps.
+We rasterized the forest polygons on a 30 m grid in the UTM 58S projection (EPSG:32758), considering as forest all the pixels touched by a polygon, and restricted the analysis to the land pixels of the North and South Provinces. We derived the 2015 forest cover map from GFC using the optimal tree cover threshold $\theta^{\star} = 65$ % for the year 2020 and removing the pixels with tree cover loss in 2001--2014. For TMF, we considered as forest in 2015 the pixels that were forest in 2005 and remained forest until 2015 (stable forest), forest regrowth being excluded. These two maps were obtained with the geefcc Python package, which uses Google Earth Engine [cite:@Gorelick2017], and were reprojected on the same 30 m grid. For each product, we computed the forest area and the confusion matrix (in hectares) using the AMAP forest map as reference. We derived the overall accuracy (OA), and the user's (UA) and producer's (PA) accuracies of the classes "forest" and "non-forest". We also computed the OA between the GFC and TMF maps.
 
 ** Deriving 2005--2015--2025 forest cover change maps from TMF for New Caledonia
+:PROPERTIES:
+:CUSTOM_ID: sec:fcc-2005-2025
+:END:
+
+We used the TMF annual product (version 2025) to derive forest cover change maps for New Caledonia for the two periods 2005--2015 and 2015--2025. We chose TMF rather than GFC for three reasons: (i) TMF performed better than GFC for forest cover in our validation, (ii) the forest definition of TMF, based on evergreen forests, applies well to New Caledonian forests and does not require choosing a tree cover threshold, and (iii) TMF provides annual information on both forest loss and forest regrowth, while GFC forest gain is only available for 2000--2012. We used the bands "Dec2004", "Dec2014" and "Dec2024", which indicate the pixel state at the end of the years 2004, 2014 and 2024, to obtain the forest cover on January 1$^{\text{st}}$ of the years 2005, 2015 and 2025, respectively. At each date, a pixel was classified as forest if it fell in the categories undisturbed forest (1) or degraded forest (2). Contrary to the maps used for the validation, we did not consider all forest regrowth (4) as forest. TMF classifies as regrowth the vegetation recovering after a disturbance, which can be young and does not necessarily meet our forest definition. We therefore considered as forest only the old regrowth, i.e. the pixels classified as regrowth for at least ten consecutive years before the date. Among the old regrowth pixels, we distinguished the pixels that had been classified as undisturbed forest at least once in the TMF history before the start of the period (old regrowth) from the pixels that had never been classified as undisturbed forest (old afforestation). Old afforestation pixels may correspond to woody vegetation that do not fit our definition of natural forest. We thus excluded them from the forest cover. Regrowth of less than ten years was considered as non-forest.
+
+For each period, we crossed the forest states at the two dates to obtain a forest cover change map with the following classes: stable forest, deforestation (forest to non-forest), forest regrowth (non-forest to old regrowth), stable old regrowth, deforestation of old regrowth, and the corresponding classes for old afforestation. The forest cover change maps were obtained with the function =get_fcc_loss_gain()= of the =geefcc= Python package, which uses Google Earth Engine [cite:@Gorelick2017], at a resolution of 30 m. We computed the area of each class in the UTM 58S projection (EPSG:32758). For each period, we computed the forest area at the start ($F_{t_1}$) and at the end ($F_{t_2}$) of the period, the gross forest loss (deforestation of forest and old regrowth), the gross forest gain (forest regrowth), and the net change in forest area ($F_{t_2} - F_{t_1}$). We computed the mean annual area of loss, gain and net change, and the annual deforestation rate $d = 1 - (1 - L / F_{t_1})^{1/T}$ and the annual rate of net change $r = (F_{t_2} / F_{t_1})^{1/T} - 1$, where $L$ is the gross forest loss and $T$ is the length of the period in years. We obtained the same statistics for the whole period 2005--2025 by combining the two maps: the forest in 2005 was obtained from the 2005--2015 map, the forest in 2025 from the 2015--2025 map, and the gross loss and gain were the sums of the losses and gains of the two periods. As a check, we compared the forest area in 2015 given by the two maps.
 
 ** Analysis of forest fragmentation for the year 2025
+
+We analysed the fragmentation of the forest in 2025 using the 2015--2025 forest cover change map derived from TMF (see section [[#sec:fcc-2005-2025]]). We considered as forest in 2025 the pixels of stable forest and of forest regrowth (non-forest to old regrowth, forest to old regrowth via deforestation, and stable old regrowth). We excluded all the afforestation classes (stable old afforestation and non-forest to old afforestation). The map was in the UTM 58S projection (EPSG:32758) at a resolution of 30 m. We first computed, for each forest pixel, the Euclidean distance (in m) to the nearest non-forest pixel using the GDAL library [cite:@GDAL2020], and summarized the distribution of the forest area among classes of distance to the forest edge (< 100, 100--250, 250--500, 500--1000 and > 1000 m).
+
+We then delineated forest patches as groups of contiguous forest pixels, using the =r.clump= function of GRASS GIS [cite:@Neteler2008] with a 4-neighbour rule (pixels connected by their sides only). Patches were converted to polygons to compute their area. Patches smaller than 0.5 ha (i.e. fewer than 6 pixels), which correspond to the minimum area of our forest definition, were excluded from the analysis. For the remaining patches, we computed the number of patches, the total forest area, and the distribution of patch sizes (mean, standard deviation, median and quantiles). As this distribution was strongly right-skewed, we also computed the percentage of patches smaller than 1 ha and their share of the forest area, the share of the forest area in the largest patch and in the ten largest patches, and the area-weighted median patch size, i.e. the patch size such that half of the forest area lies in patches of that size or larger.
 
 #+LATEX: \newpage
 
@@ -186,6 +197,8 @@ We rasterized the forest polygons on a 30 m grid in the UTM 58S projection (EPSG
 Interpreter disagreement was substantial (Table [[tab:disag]]). Among the pixels interpreted by at least two interpreters (about 5% of the sample, 2,169 pixels in total), 21.3 to 25.8% were assigned different classes by at least two interpreters, i.e. 24.0% overall. Chance-corrected agreement was only moderate to substantial, with Krippendorff's alpha ranging from 52.1% (2004) to 72.7% (2021 forest/non-forest). There was no evidence that a single interpreter drove this disagreement. Removing any one interpreter changed alpha by only -2.6 to +1.4 percentage points, and all bootstrap 95% CIs included zero (Table [[tab:loo]]). Among the 322 pixels where two interpreters agreed and the third disagreed, the three interpreters were in the minority in similar proportions (A: 28.6%, O: 35.7%, S: 35.7%). These proportions did not differ significantly from the 33.3% expected under equal reliability ($\chi^2$ = 3.29, df = 2, p = 0.19). Disagreement was globally lower for the 2021 forest/non-forest dataset (D_o = 15.6%) than for the three other datasets (16.6% for 2008, 21.3% for 2004 and 25.8% for 2021), consistent with its higher alpha.
 
 ** Accuracy of forest cover maps
+
+The OA of the 2021 forest cover map derived from GFC was maximal (0.82) for a tree cover threshold $\theta^{\star} = 65$ % (Fig. [[fig:gfc-perc]]). It remained close to this value (0.81--0.82) for thresholds from 55 to 75 %, but decreased for lower thresholds (0.65 for $\theta = 10$ %) and higher thresholds (0.76 for $\theta = 90$ %). We used $\theta^{\star} = 65$ % in the rest of the analysis.
 
 For the 2021 forest/non-forest dataset ($n = 8,929$ pixels), the OA was 0.82 for GFC and 0.84 for TMF (Table [[tab:for-acc]]). The two products differed in the balance between commission and omission errors for the forest class. For GFC, the UA of the forest class (0.86) was higher than its PA (0.77): GFC missed more forest than it wrongly mapped as forest. For TMF, the UA (0.82) was lower than the PA (0.87): TMF mapped more non-forest as forest than it missed forest. The non-forest class showed the opposite pattern, with UA and PA of 0.79 and 0.87 for GFC, and 0.86 and 0.80 for TMF.
 
@@ -207,7 +220,21 @@ As an indication, the PA of the loss class was 0.29 for GFC and 0.15 for TMF for
 
 When one interpreter had classified a pixel as forest, the probability that another interpreter chosen at random also classified it as forest was 0.69, 0.78 and 0.72 for 2004, 2008 and 2021 respectively. When one interpreter had classified a pixel as non-forest, the probability that another interpreter classified it as forest was 0.12, 0.13 and 0.21. As a consequence, the ceiling, i.e. the expected UA of a map identical to the consensus when evaluated against another interpreter, was only 0.60 for 2004--2008 and 0.61 for 2008--2021 for the loss class, and 0.69 for 2004--2008 and 0.63 for 2008--2021 for the gain class (Table [[tab:change-ua]]). Evaluated against another interpreter, the expected UA of the loss class was 0.34 for GFC and 0.28 for TMF for 2004--2008, and 0.29 for both products for 2008--2021, i.e. 47 to 57% of the ceiling. The expected UA of the gain class was 0.24 for GFC and 0.29 for TMF for 2004--2008 (35 and 43% of the ceiling), and 0.31 for TMF for 2008--2021 (50% of the ceiling). Compared with the UA against the consensus, the expected UA against another interpreter was lower for the loss class and similar or higher for the gain class.
 
-** Forest cover, deforestation, regrowth and forest fragmentation in 2005--2025
+** Forest cover, deforestation, and regrowth in 2005--2025
+
+The forest area in New Caledonia decreased from 871,723 ha in 2005 to 858,703 ha in 2015 and 848,834 ha in 2025 (Table [[tab:fcc]]). Forest thus covered 46.9%, 46.2% and 45.7% of the land area of New Caledonia (18,576 km^{2}) in 2005, 2015 and 2025, respectively. The two forest cover change maps gave the same forest area in 2015 (858,703 ha for the 2005--2015 map and 858,702 ha for the 2015--2025 map). Over the twenty years, the forest lost 22,889 ha, i.e. 2.6% of its area in 2005, which corresponds to a net loss of 1,144 ha.yr^{-1} and an annual rate of net change of -0.13%.yr^{-1}.
+
+Gross forest loss amounted to 30,409 ha over 2005--2025, i.e. 1,520 ha.yr^{-1} (annual deforestation rate of 0.18%.yr^{-1}). It increased by 13% between the two periods, from 14,266 ha (1,427 ha.yr^{-1}, 0.16%.yr^{-1}) for 2005--2015 to 16,143 ha (1,614 ha.yr^{-1}, 0.19%.yr^{-1}) for 2015--2025. Nearly all the loss concerned forest pixels (16,006 ha for 2015--2025), the deforestation of old regrowth being marginal (137 ha). The spatial distribution of forest cover change for 2015--2025 is shown in Fig. [[fig:fcc-2015-2025]].
+
+Gross forest gain through old regrowth was much lower than gross loss. It increased from 1,246 ha (125 ha.yr^{-1}) for 2005--2015 to 6,275 ha (628 ha.yr^{-1}) for 2015--2025, and compensated 9% and 39% of the gross loss for the two periods, respectively (25% over 2005--2025). As a consequence, the net forest loss decreased between the two periods, from 13,020 ha (-0.15%.yr^{-1}) for 2005--2015 to 9,868 ha (-0.12%.yr^{-1}) for 2015--2025, despite the increase in gross loss. Old afforestation, excluded from the forest cover, covered 16,854 ha in 2015 and 53,999 ha in 2025.
+
+** Forest fragmentation in 2025
+
+In 2025, the forest covered 848,834 ha in New Caledonia. A large part of this forest was close to a forest edge (Fig. [[fig:dist-edge]]): 48.2% of the forest area (409,113 ha) was located at less than 100 m from a non-forest pixel, 22.9% (194,592 ha) between 100 and 250 m, and 13.1% (110,985 ha) between 250 and 500 m. Only 15.8% of the forest area (134,144 ha) was located at more than 500 m from the forest edge, and 6.0% (50,805 ha) at more than 1 km. The maximum distance to the forest edge was 3,555 m.
+
+We identified 101,296 forest patches in 2025. Most of them were very small: 44.7% of the patches consisted of a single pixel (0.09 ha), and 85.3% were smaller than 1 ha. These patches smaller than 1 ha accounted for only 2.3% of the forest area. After excluding the patches smaller than 0.5 ha (75.7% of the patches but 1.4% of the forest area), we retained 24,653 patches covering 836,681 ha (98.6% of the forest area). The distribution of patch sizes remained strongly right-skewed. The median patch size was 1.35 ha (interquartile range: 0.72--3.42 ha), 90% of the patches were smaller than 10.44 ha, and only 5% and 1% of the patches were larger than 22.50 ha and 122.22 ha, respectively. The mean patch size (33.94 ha, standard deviation: 1,550.02 ha) was therefore not representative of the typical patch. Among the retained patches, 39.6% were smaller than 1 ha, but they represented only 0.83% of the retained forest area.
+
+Conversely, the forest area was concentrated in a few very large patches (Fig. [[fig:patches]]). The largest patch covered 137,057 ha, i.e. 16.4% of the retained forest area. Seven patches were larger than 39,000 ha (from 39,735 to 137,057 ha) and together accounted for 71.1% of the retained forest area, whereas the eighth largest patch covered only 7,725 ha. Five of these seven patches were located on Grande Terre, mainly along the central mountain range, and accounted for 51.0% of the retained forest area (426,551 ha). The two others covered most of the islands of Lifou (107,368 ha, third largest patch) and Maré (60,566 ha, fifth largest patch) in the Loyalty Islands, and accounted for 20.1% of the retained forest area.The ten largest patches accounted for 73.6% of the retained forest area. The area-weighted median patch size was 99,862 ha: half of the retained forest area was included in the four largest patches.
 
 #+LATEX: \newpage
 
@@ -234,16 +261,16 @@ User's accuracies for forest loss were low (0.34--0.48 depending on the product 
 ** Figure X                                                         :ignore:
 
 #+NAME: fig:fcc-2015-2025
-#+CAPTION: *Map of forest cover change for 2015--2025.*
+#+CAPTION: *Map of forest cover change for 2015--2025.* The map was derived from the TMF annual product (see section [[#sec:fcc-2005-2025]]). Old regrowth corresponds to at least ten consecutive years of regrowth. Only the four main classes, visible on the insets, are shown in the legend: the definition and the area of all the classes of the map are given in Table [[tab:fcc-classes]]. For readability, the main map is displayed at 150 m resolution: a 150 m cell is shown as forest loss (or gain) if at least 25% of its 30 m pixels are loss (or gain), and in the majority class otherwise. The insets A, B and C show, at the original 30 m resolution, the three 20 × 20 km areas with the highest forest loss over 2015--2025 (black squares on the main map), on the east coast (A and B) and near La Tontouta (C).
 #+ATTR_LATEX: :width \linewidth :placement [H]
-[[file:figures/fcc_tmf_10yr.png]]
+[[file:figures/fcc_tmf_2015_2025.png]]
 
 #+LATEX: \newpage
 
 ** Figure X                                                         :ignore:
 
 #+NAME: fig:dist-edge
-#+CAPTION: *Distribution of 30 m forest pixels in classes of distance to forest edge.* For year 2025.
+#+CAPTION: *Distribution of forest pixels in classes of distance to the forest edge in 2025.* The distance to the forest edge was computed for each 30 m forest pixel of the 2025 forest cover map derived from TMF, as the Euclidean distance to the nearest non-forest pixel. Bars give the number of forest pixels in each class of distance, and numbers above the bars give the percentage of the forest area (848,834 ha in total). The maximum distance to the forest edge was 3,555 m.
 #+ATTR_LATEX: :width 0.8\linewidth :placement [H]
 [[file:figures/distance_edge_histogram.png]]
 
@@ -251,8 +278,17 @@ User's accuracies for forest loss were low (0.34--0.48 depending on the product 
 
 ** Figure X                                                         :ignore:
 
+#+NAME: fig:patches
+#+CAPTION: *Forest patches in 2025.* Forest patches were delineated from the 2025 forest cover map derived from TMF, using a 4-neighbour rule on the 30 m grid. Only patches $\geq$ 0.5 ha are shown (24,653 patches). The ten largest patches are shown in distinct colours and their area is given in the legend. Large forest patches 3, 5, and 10 are not in the main land but in the Maré, Lifou, and Ile des Pins islands respectively. The other patches are shown in light random colours.
+#+ATTR_LATEX: :width \linewidth :placement [H]
+[[file:figures/forest_patches_2025.png]]
+
+#+LATEX: \newpage
+
+** Figure X                                                         :ignore:
+
 #+NAME: fig:amap-map
-#+CAPTION: *Comparing TMF derived map with forest cover map derived from aerial photographs for the year 2015.*
+#+CAPTION: *Comparison of the TMF forest cover map with the forest cover map derived from photo-interpretation for the year 2015.* The reference map (AMAP) is the forest map of New Caledonia of [cite/t:@Birnbaum2024], rasterized on the 30 m grid (UTM 58S, EPSG:32758). The comparison is restricted to the land pixels of the North and South Provinces. Colours indicate pixels classified as forest in both maps (green, 526,738 ha), as non-forest in both maps (grey, 885,169 ha), as non-forest by TMF but forest in the reference map (blue, 122,593 ha), and as forest by TMF but non-forest in the reference map (yellow, 149,098 ha). The main map is displayed at a coarser resolution (120 m) for readability. The inset shows the area delimited by the black square (50 × 50 km) at the original 30 m resolution: differences are mostly located along forest edges and in narrow strips of forest.
 #+ATTR_LATEX: :width \linewidth :placement [H]
 [[file:figures/comp_amap_tmf.png]]
 
@@ -261,7 +297,7 @@ User's accuracies for forest loss were low (0.34--0.48 depending on the product 
 ** Figure X                                                         :ignore:
 
 #+NAME: fig:gfc-perc
-#+CAPTION: *Identifying the best tree cover threshold for defining forest with the GFC product.*
+#+CAPTION: *Identifying the best tree cover threshold for defining forest with the GFC product.* Overall accuracy of the 2021 forest cover map derived from GFC as a function of the tree cover threshold $\theta$ used to define forest in 2000 (from 10 to 90 % in increments of 5 %). For each threshold, forest in 2021 was defined as the pixels with a tree cover $\geq \theta$ in 2000 and no tree cover loss in 2001--2020. The map was compared with the 2021 (F/NF) consensus reference dataset obtained by photo-interpretation of Pléiades images in the Southern Province ($n$ = 8,929 pixels). The overall accuracy was maximal (0.82) for the optimal threshold $\theta^{\star} = 65$ %, and remained close to this value (0.81--0.82) for thresholds from 55 to 75 %.
 #+ATTR_LATEX: :width 0.8\linewidth :placement [H]
 [[file:figures/gfc_perc_plot_accuracy.pdf]]
 
@@ -387,6 +423,43 @@ header + tbl
 
 #+LATEX: \newpage
 
+** Table 4                                                          :ignore:
+
+#+NAME: cap-fcc
+#+begin_src org :results output org :exports none
+*Forest cover change in New Caledonia for 2005--2015, 2015--2025 and 2005--2025.* For each period, the table gives the forest area at the start ($F_{t_1}$) and at the end ($F_{t_2}$) of the period, the gross forest loss (Loss), the gross forest gain through old regrowth (Gain), and the net change in forest area (Net), in hectares, followed by the mean annual loss, gain and net change (in ha.yr^{-1}), the annual deforestation rate ($d$) and the annual rate of net change ($r$). Forest includes undisturbed and degraded forest, and old regrowth (at least ten consecutive years of regrowth). Old afforestation (regrowth on pixels never classified as undisturbed forest) is excluded. Statistics for 2005--2025 combine the 2005--2015 and 2015--2025 maps, which gave the same forest area in 2015 (858,703 and 858,702 ha). Areas were derived from the TMF annual product (version 2025) at 30 m resolution.@@latex:\label{tab:fcc}@@\\
+#+end_src
+
+#+NAME: tab:fcc
+#+BEGIN_src python :results value raw :exports results :var cap=cap-fcc
+import pandas as pd
+from tabulate import tabulate
+df = pd.read_csv("../outputs/7_fcc_map_2015_2025/fcc_map_rates_2005_2025_noaff.csv")
+df["period"] = df["period"].str.replace("-", "--")
+df = df[["period", "forest_t1", "forest_t2", "gross_loss", "gross_gain", "net_change",
+         "annual_loss_ha", "annual_gain_ha", "annual_net_change_ha",
+         "annual_loss_perc", "annual_net_change_perc"]]
+var_names = ["Period", "$F_{t_1}$", "$F_{t_2}$", "Loss", "Gain", "Net",
+             "Loss\n(/yr)", "Gain\n(/yr)", "Net\n(/yr)", "$d$\n(%/yr)", "$r$\n(%/yr)"]
+floatfmt = ["", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".2f", ".2f"]
+tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", floatfmt=floatfmt, showindex=False)
+header = (f"#+CAPTION: {cap}\n"
+          "#+ATTR_LATEX: :booktabs t :font \\small\n")
+header + tbl
+#+END_src
+
+#+RESULTS: tab:fcc
+#+CAPTION: *Forest cover change in New Caledonia for 2005--2015, 2015--2025 and 2005--2025.* For each period, the table gives the forest area at the start ($F_{t_1}$) and at the end ($F_{t_2}$) of the period, the gross forest loss (Loss), the gross forest gain through old regrowth (Gain), and the net change in forest area (Net), in hectares, followed by the mean annual loss, gain and net change (in ha.yr^{-1}), the annual deforestation rate ($d$) and the annual rate of net change ($r$). Forest includes undisturbed and degraded forest, and old regrowth (at least ten consecutive years of regrowth). Old afforestation (regrowth on pixels never classified as undisturbed forest) is excluded. Statistics for 2005--2025 combine the 2005--2015 and 2015--2025 maps, which gave the same forest area in 2015 (858,703 and 858,702 ha). Areas were derived from the TMF annual product (version 2025) at 30 m resolution.@@latex:\label{tab:fcc}@@\\
+#+ATTR_LATEX: :booktabs t :font \small
+| Period     |   $F_{t_1}$ |   $F_{t_2}$ |   Loss |   Gain |    Net |    Loss |    Gain |     Net |      $d$ |      $r$ |
+|            |             |             |        |        |        |   (/yr) |   (/yr) |   (/yr) |   (%/yr) |   (%/yr) |
+|------------+-------------+-------------+--------+--------+--------+---------+---------+---------+----------+----------|
+| 2005--2015 |      871723 |      858703 |  14266 |   1246 | -13020 |    1427 |     125 |   -1302 |     0.16 |    -0.15 |
+| 2015--2025 |      858702 |      848834 |  16143 |   6275 |  -9868 |    1614 |     628 |    -987 |     0.19 |    -0.12 |
+| 2005--2025 |      871723 |      848834 |  30409 |   7521 | -22889 |    1520 |     376 |   -1144 |     0.18 |    -0.13 |
+
+#+LATEX: \newpage
+
 * Acknowledgements
 
 This research received fundings from the SURFOR project funded by DAFE ("/Direction du service d’État de l’Agriculture, de la Forêt et de l'Environnement/"). The authors declare no conflicts of interest.
@@ -398,6 +471,10 @@ GV, AB and FA conceived and designed the study. FA and AB secured the research f
 * Data and code availability
 
 The study's raw data, code and outputs are available on [[https://github.com/ghislainv/fcc-nc-surfor-v2][GitHub]] and will be permanently archived in the Cirad Dataverse as soon as the article is accepted for publication.
+
+* Declaration of generative AI use
+
+During the preparation of this work, the authors used Claude Code 2.1.334 to improve language and readability, refine text drafted by the authors and to write and debug data analysis scripts. No new scientific ideas, hypotheses, or novel interpretations were generated by these tools; all intellectual contributions originate solely from the authors. After using these tools, the authors thoroughly reviewed, edited, and independently validated all text, code, analytical outputs, and citations, and take full responsibility for the accuracy, integrity, and originality of the final publication.
 
 * Supplementary information
 
@@ -544,3 +621,55 @@ header + tbl
 |     7 |         0.97 |         0.96 |         0.98 |         0.95 |
 |     9 |         0.99 |         0.98 |         0.99 |         0.97 |
 
+
+** Table S5 classes of the forest cover change map                  :ignore:
+
+#+NAME: cap-fcc-classes
+#+begin_src org :results output org :exports none
+*Classes of the 2015--2025 forest cover change map and their area.* The map was derived from the TMF annual product (bands Dec2014 and Dec2024, see section [[#sec:fcc-2005-2025]]). Forest corresponds to undisturbed and degraded forest. Old regrowth corresponds to at least ten consecutive years of regrowth on pixels classified as undisturbed forest at least once before 2015, and old afforestation to at least ten consecutive years of regrowth on pixels never classified as undisturbed forest before 2015. Forest cover in 2015 includes classes 1, 2, 4, 5 and 6, and forest cover in 2025 includes classes 1, 3, 4 and 5. Forest loss includes classes 2, 4 and 6, and forest gain classes 3 and 4. Old afforestation (classes 7, 8 and 9) is not considered as forest. Class 4 is empty because ten years of regrowth cannot follow a deforestation within a ten-year period. Areas (in hectares) were computed at 30 m resolution in the UTM 58S projection, and percentages are relative to the total area of the classes (18,820 km^{2}). This total area slightly exceeds the land area of New Caledonia (18,576 km^{2}) used in the text, as it depends on the borders used for the maps.@@latex:\label{tab:fcc-classes}@@\\
+#+end_src
+
+#+NAME: tab:fcc-classes
+#+BEGIN_src python :results value raw :exports results :var cap=cap-fcc-classes
+import pandas as pd
+from tabulate import tabulate
+df = pd.read_csv("../outputs/7_fcc_map_2015_2025/out_tmf_10yr_2015_2025/fcc_map_areas_land.csv")
+desc = {
+    0: "Non-forest in 2015 and 2025 (including regrowth of less than ten years)",
+    1: "Forest in 2015 and 2025",
+    2: "Forest in 2015 and non-forest in 2025 (forest loss)",
+    3: "Non-forest in 2015 and old regrowth in 2025 (forest gain)",
+    4: "Forest in 2015 and old regrowth in 2025 (forest loss followed by forest gain)",
+    5: "Old regrowth in 2015 and 2025",
+    6: "Old regrowth in 2015 and non-forest in 2025 (forest loss)",
+    7: "Old afforestation in 2015 and 2025",
+    8: "Old afforestation in 2015 and non-forest in 2025",
+    9: "Non-forest in 2015 and old afforestation in 2025",
+}
+df["label"] = df["label"].str.replace("→", "$\\rightarrow$", regex=False)
+df["description"] = df["category"].map(desc)
+df["perc"] = 100 * df["area_ha"] / df["area_ha"].sum()
+df = df[["category", "label", "description", "area_ha", "perc"]]
+var_names = ["Class", "Label", "Description", "Area (ha)", "%"]
+floatfmt = [".0f", "", "", ".0f", ".2f"]
+tbl = tabulate(df, headers=var_names, tablefmt="orgtbl", floatfmt=floatfmt, showindex=False)
+header = (f"#+CAPTION: {cap}\n"
+          "#+ATTR_LATEX: :booktabs t :font \\small :align r>{\\raggedright\\arraybackslash}p{4.4cm}>{\\raggedright\\arraybackslash}p{6cm}rr\n")
+header + tbl
+#+END_src
+
+#+RESULTS: tab:fcc-classes
+#+CAPTION: *Classes of the 2015--2025 forest cover change map and their area.* The map was derived from the TMF annual product (bands Dec2014 and Dec2024, see section [[#sec:fcc-2005-2025]]). Forest corresponds to undisturbed and degraded forest. Old regrowth corresponds to at least ten consecutive years of regrowth on pixels classified as undisturbed forest at least once before 2015, and old afforestation to at least ten consecutive years of regrowth on pixels never classified as undisturbed forest before 2015. Forest cover in 2015 includes classes 1, 2, 4, 5 and 6, and forest cover in 2025 includes classes 1, 3, 4 and 5. Forest loss includes classes 2, 4 and 6, and forest gain classes 3 and 4. Old afforestation (classes 7, 8 and 9) is not considered as forest. Class 4 is empty because ten years of regrowth cannot follow a deforestation within a ten-year period. Areas (in hectares) were computed at 30 m resolution in the UTM 58S projection, and percentages are relative to the total area of the classes (18,820 km^{2}). This total area slightly exceeds the land area of New Caledonia (18,576 km^{2}) used in the text, as it depends on the borders used for the maps.@@latex:\label{tab:fcc-classes}@@\\
+#+ATTR_LATEX: :booktabs t :font \small :align r>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6cm}rr
+|   Class | Label                                                 | Description                                                                   |   Area (ha) |     % |
+|---------+-------------------------------------------------------+-------------------------------------------------------------------------------+-------------+-------|
+|       0 | stable non-forest                                     | Non-forest in 2015 and 2025 (including regrowth of less than ten years)       |      963055 | 51.17 |
+|       1 | stable forest                                         | Forest in 2015 and 2025                                                       |      841450 | 44.71 |
+|       2 | forest $\rightarrow$ deforested                       | Forest in 2015 and non-forest in 2025 (forest loss)                           |       16006 |  0.85 |
+|       3 | non-forest $\rightarrow$ old regrowth                 | Non-forest in 2015 and old regrowth in 2025 (forest gain)                     |        6275 |  0.33 |
+|       4 | forest $\rightarrow$ old regrowth (via deforestation) | Forest in 2015 and old regrowth in 2025 (forest loss followed by forest gain) |           0 |  0.00 |
+|       5 | stable old regrowth                                   | Old regrowth in 2015 and 2025                                                 |        1109 |  0.06 |
+|       6 | old regrowth $\rightarrow$ deforested                 | Old regrowth in 2015 and non-forest in 2025 (forest loss)                     |         137 |  0.01 |
+|       7 | stable old afforestation                              | Old afforestation in 2015 and 2025                                            |       16849 |  0.90 |
+|       8 | old afforestation $\rightarrow$ deforested            | Old afforestation in 2015 and non-forest in 2025                              |           5 |  0.00 |
+|       9 | non-forest $\rightarrow$ old afforestation            | Non-forest in 2015 and old afforestation in 2025                              |       37150 |  1.97 |

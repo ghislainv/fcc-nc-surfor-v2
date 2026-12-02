@@ -5,7 +5,7 @@
 # 4. Validation forest cover 2015 with AMAP map (val_for2015)
 # 5. (merged into section 3)
 # 6. Validation forest cover change 2004--2008--2021 (see alt_reference.R)
-# 7. Deriving 2015--2025 fcc map for NC (fcc_map)
+# 7. Deriving 2005--2015--2025 fcc maps for NC (fcc_map)
 # 8. Forest fragmentation in 2025 (forest_frag_2025)
 
 # Libraries
@@ -97,12 +97,15 @@ p <- mat_acc |>
   geom_line(col=grey(0.5)) +
   xlab("Tree cover (%)") +
   ylab("Overall accuracy") +
-  scale_x_continuous(limits=c(0, 100), breaks=seq(from=0, to=100, by=20)) +
-  scale_y_continuous(limits=c(0.60, 0.85), breaks=seq(from=0.60, to=0.85, by=0.05)) +
+  scale_x_continuous(limits=c(0, 100), breaks=seq(from=0, to=100, by=20),
+                     expand=expansion(mult=c(0.05, 0))) +  # axis ends at 100
+  scale_y_continuous(limits=c(0.60, 0.85), breaks=seq(from=0.60, to=0.85, by=0.05),
+                     expand=expansion(mult=c(0.05, 0))) +  # axis ends at 0.85
   theme_bw(base_size=18) +
   theme(
     panel.border = element_blank(),  # Supprime le cadre complet de la zone de tracé
-    axis.line = element_line(color = "black") # Ajoute explicitement les lignes X et Y
+    axis.line = element_line(color = "black"), # Ajoute explicitement les lignes X et Y
+    plot.margin = margin(t=15, r=20, b=5, l=5)  # room for the labels at the axis ends
   )
 ggsave(here(out_dir, subdir, "gfc_perc_plot_accuracy.pdf"))
 
@@ -155,10 +158,10 @@ val_for |> write_csv(here(out_dir, subdir, "val_for_accuracy.csv"))
 # loss or gain, and effect of interpreter variability)
 
 # =====================================================
-# 7. Deriving 2015--2025 fcc map for NC (fcc_map)
+# 7. Deriving 2005--2015--2025 fcc maps for NC (fcc_map)
 # =====================================================
 
-# See python script fcc_map_2015_2025.py
+# See python script fcc_map_2005_2015_2025.py
 
 # ==================================================
 # 8. Forest fragmentation in 2025 (forest_frag_2025)

@@ -12,12 +12,14 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 
+from fcc_map_plot import add_latlon_ticks, FS_TICKS, FS_LEGEND
+
 # Project directory
 proj_dir = Path.cwd().parent
 
 # fcc file
 fcc_file = proj_dir / ("outputs/7_fcc_map_2015_2025"
-                       "/out_tmf_10yr/fcc_tmf_epsg32758.tif")
+                       "/out_tmf_10yr_2015_2025/fcc_tmf_epsg32758.tif")
 
 # Forest cover in 2025 (without considering afforestation)
 out_dir = proj_dir / "outputs" / "8_forest_fragmentation_2025"
@@ -86,7 +88,7 @@ del src_ds, dst_ds
 
 # Histogram of distances
 ofile = out_dir / "forest_frag_dist_edge_histogram.png"
-bins = [1, 100, 250, 500, 1000, 5000]
+bins = [1, 100, 250, 500, 1000, np.inf]
 hist = np.zeros(len(bins) - 1, dtype=int)
 with rasterio.open(dist_file) as src:
     for _, window in src.block_windows(1):
@@ -301,14 +303,16 @@ ax.set_ylim(extent[2], extent[3])
 # Legend for the 10 largest patches
 top_pid = [i + 1 for i in range(10)]
 handles = [
-    Patch(facecolor=col, edgecolor="none", label=f"Patch {pid}: {area:,.0f} ha")
+    Patch(facecolor=col, edgecolor="none", label=f"{pid}: {area:,.0f} ha")
     for pid, col, area in zip(top_pid, top_colors, top_areas)
 ]
+# Two columns in the lower left corner (sea), not to hide the patches
 ax.legend(handles=handles, title="10 largest patches", loc="lower left",
-          fontsize=8, frameon=True)
+          fontsize=FS_LEGEND, title_fontsize=FS_LEGEND, frameon=True, ncol=2,
+          handlelength=1.5, labelspacing=0.3, columnspacing=1.0)
 
-ax.set_title(f"Forest patches (4-neighbors, ≥ {min_ha} ha): {len(ids)} patches")
-ax.set_axis_off()
+# Latitude/longitude ticks (as for the forest cover change map)
+add_latlon_ticks(ax, raster_crs)
 plt.savefig(out_dir / "patches_4n.png", dpi=200, bbox_inches="tight")
 plt.close()
     

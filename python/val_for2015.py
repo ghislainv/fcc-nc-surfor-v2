@@ -15,7 +15,8 @@ import pandas as pd
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, BoundaryNorm
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+
+from fcc_map_plot import add_latlon_ticks, FS_LEGEND
 
 # Working directory
 os.chdir("..")
@@ -502,84 +503,68 @@ OV_ID = 1  # factor 4
 xmin, xmax = 525000, 575000
 ymin, ymax = 7610000, 7660000
 
+# Inset in the upper right corner of the main map: size and gap to the
+# top and right edges of the map frame (in map coordinates)
+INSET_SIZE = 180000
+INSET_GAP = 5000
+
 with rasterio.open(ifile, overview_level=OV_ID) as ds:
     data = ds.read(1)
-
     bounds = ds.bounds
+    crs = ds.crs
     extent = [bounds.left, bounds.right, bounds.bottom, bounds.top]
 
-    # Create figure
-    fig, ax = plt.subplots(figsize=(12, 8))
+# Create figure
+fig, ax = plt.subplots(figsize=(10, 8.8))
 
-    # Main map
-    im = ax.imshow(
-        data,
-        cmap=color_map,
-        norm=norm,
-        extent=extent,
-        interpolation="nearest"
+# Main map
+ax.imshow(data, cmap=color_map, norm=norm, extent=extent,
+          interpolation="nearest")
+ax.set_aspect("equal")
+# Margin around the raster extent (Belep islands close to the edge)
+MARGIN = 10000
+ax.set_xlim(bounds.left - MARGIN, bounds.right + MARGIN)
+ax.set_ylim(bounds.bottom - MARGIN, bounds.top + MARGIN)
+add_latlon_ticks(ax, crs)
+
+# Legend inside the frame (lower left)
+ax.legend(handles=patches, loc="lower left", fontsize=FS_LEGEND,
+          frameon=True)
+
+# Rectangle for zoom
+rect = mpatches.Rectangle(
+    (xmin, ymin), xmax - xmin, ymax - ymin,
+    linewidth=1.5, edgecolor="black", facecolor="none"
+)
+ax.add_patch(rect)
+
+# Inset in the upper right corner
+size = INSET_SIZE
+x0 = bounds.right + MARGIN - INSET_GAP - size
+y0 = bounds.top + MARGIN - INSET_GAP - size
+ax_inset = ax.inset_axes([x0, y0, size, size], transform=ax.transData)
+
+# Read raw data for the inset
+with rasterio.open(ifile) as ds_full:
+    window = rasterio.windows.from_bounds(
+        xmin, ymin, xmax, ymax,
+        transform=ds_full.transform
     )
-    ax.set_aspect("equal")
-    plt.xlim(bounds.left - 10000, bounds.right)
-    plt.ylim(bounds.bottom, bounds.top + 10000)
-    plt.title("Difference between TMF and AMAP 2015 forest cover maps")
+    data_inset = ds_full.read(1, window=window)
 
-    # Legend positioned above the inset
-    leg = ax.legend(
-        handles=patches,
-        bbox_to_anchor=(1.05, 1.0),
-        loc="upper left",
-        borderaxespad=0.
-    )
+# Display data in the inset and crop
+ax_inset.imshow(data_inset, cmap=color_map, norm=norm,
+                extent=[xmin, xmax, ymin, ymax], interpolation="nearest")
+ax_inset.set_xlim(xmin, xmax)
+ax_inset.set_ylim(ymin, ymax)
+ax_inset.set_aspect("equal")
+ax_inset.set_xticks([])
+ax_inset.set_yticks([])
+for sp in ax_inset.spines.values():
+    sp.set_linewidth(1.5)
 
-    # Rectangle for zoom
-    WIDTH = xmax - xmin
-    HEIGHT = ymax - ymin
-    rect = mpatches.Rectangle(
-        (xmin, ymin), WIDTH, HEIGHT,
-        linewidth=2, edgecolor="black", facecolor="none"
-    )
-    ax.add_patch(rect)
-
-    # Create the inset axis (positioned below the legend on the right)
-    # bbox_to_anchor=(X, Y, width, height) relative to the main axis
-    ax_inset = inset_axes(
-        ax,
-        width="100%",
-        height="100%",
-        # bbox_to_anchor=(1.0, 0.25, 0.45, 0.45),
-        bbox_to_anchor=(0.84, 0.15, 0.65, 0.65),
-        bbox_transform=ax.transAxes,
-        loc="upper left"
-    )
-
-    # Read raw data for the inset
-    with rasterio.open(ifile) as ds_full:
-        window = rasterio.windows.from_bounds(
-            xmin, ymin, xmax, ymax,
-            transform=ds_full.transform
-        )
-        data_inset = ds_full.read(1, window=window)
-        extent_inset = [xmin, xmax, ymin, ymax]
-
-    # Display data in the inset and crop
-    ax_inset.imshow(
-        data_inset,
-        cmap=color_map,
-        norm=norm,
-        extent=extent_inset,
-        interpolation="nearest"
-    )
-    ax_inset.set_xlim(xmin, xmax)
-    ax_inset.set_ylim(ymin, ymax)
-    ax_inset.set_aspect("equal")
-
-    # Optional: hide inset tick marks to lighten the visual
-    ax_inset.set_xticks([])
-    ax_inset.set_yticks([])
-
-    # Save
-    fig.savefig(opng, bbox_inches="tight", dpi=100)
-    plt.close(fig)
+# Save
+fig.savefig(opng, bbox_inches="tight", dpi=300)
+plt.close(fig)
 
 # End
